@@ -3,484 +3,642 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bozkurt Market Pro — DOA Manuel İade</title>
+  <title>DOA Takip — Bozkurt Market</title>
   <style>
     :root {
-      --bg: #070d19;
-      --surface: #0f172a;
-      --card: #162238;
-      --card-2: #1e2d48;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #10b981;
-      --accent-dark: #065f46;
-      --blue: #38bdf8;
-      --amber: #f59e0b;
-      --danger: #ef4444;
-      --border: #2a3b59;
+      --green-dark: #0e4d23;
+      --green: #167a38;
+      --green-soft: #e6f4ea;
+      --bg: #eef2f0;
+      --card: #ffffff;
+      --text: #162019;
+      --muted: #5d6d63;
+      --border: #d4dfd8;
+      --blue-soft: #e7f1fb;
+      --amber-soft: #fdf3e2;
+      --danger: #b91c1c;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
-    header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(7, 13, 25, 0.95); backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: linear-gradient(90deg, var(--green-dark), var(--green));
+      color: #fff; padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     }
-    .brand-title { font-size: 16px; font-weight: 700; margin: 0; }
-    .brand-sub { font-size: 11px; color: var(--muted); }
-    .pills { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    .pill {
-      font-size: 11px; padding: 4px 8px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--surface); color: #cbd5e1;
+    .icon-btn {
+      background: rgba(255,255,255,0.14); color: #fff; border: 0;
+      border-radius: 8px; width: 38px; height: 38px; font-size: 19px; cursor: pointer;
     }
-    .pill.ok { background: #052e16; border-color: #166534; color: #86efac; }
-    main { max-width: 820px; margin: 0 auto; padding: 14px; display: grid; gap: 12px; }
+    .top-title { font-size: 17px; font-weight: 700; margin: 0; text-align: center; flex: 1; }
+
+    /* Drawer */
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 40; display: none;
+    }
+    .backdrop.open { display: block; }
+    aside.drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 275px; z-index: 50;
+      background: linear-gradient(180deg, #0b3f1d, #072913); color: #fff;
+      transform: translateX(-100%); transition: transform 0.22s ease;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 16px 12px;
+    }
+    aside.drawer.open { transform: translateX(0); }
+    .drawer-brand { text-align: center; padding: 8px 4px 14px; border-bottom: 1px solid rgba(255,255,255,0.14); }
+    .drawer-logo { font-size: 36px; line-height: 1; }
+    .drawer-brand h2 { margin: 6px 0 2px; font-size: 20px; }
+    .drawer-brand p { margin: 0; font-size: 12px; color: #b7e4c7; }
+    .nav-list { display: grid; gap: 4px; margin-top: 12px; overflow-y: auto; }
+    .nav-item {
+      width: 100%; text-align: left; background: transparent; color: #e8f5e9;
+      border: 0; border-radius: 10px; padding: 11px 12px; font-size: 14px; font-weight: 600;
+      display: flex; align-items: center; gap: 10px; cursor: pointer;
+    }
+    .nav-item.active { background: var(--green); color: #fff; }
+    .drawer-foot { text-align: center; font-size: 12px; color: #a3d9b8; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.14); }
+
+    /* Container & Cards */
+    main { max-width: 680px; margin: 0 auto; padding: 14px; display: grid; gap: 12px; }
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; display: grid; gap: 12px;
+      border-radius: 16px; padding: 14px; display: grid; gap: 10px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
-    .card-title { font-size: 14px; font-weight: 700; color: #e2e8f0; margin: 0; display: flex; justify-content: space-between; align-items: center; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    @media (max-width: 600px) {
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
-      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 560px) { .grid-3 { grid-template-columns: 1fr; } }
+
+    .date-pill, select, input {
+      border: 1px solid var(--border); background: #f7faf8; color: var(--text);
+      border-radius: 10px; padding: 9px 11px; font-size: 14px; font-weight: 600;
     }
-    label { font-size: 12px; color: var(--muted); display: grid; gap: 5px; }
-    input, select, textarea {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 14px;
-    }
-    .kpi {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px; display: grid; gap: 4px;
-    }
-    .kpi span { font-size: 11px; color: var(--muted); }
-    .kpi strong { font-size: 20px; font-weight: 700; }
-    .progress-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; height: 14px; overflow: hidden; }
-    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--blue)); transition: width 0.25s ease; }
-    .counter-box {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px; text-align: center;
-    }
-    .counter-num { font-size: 44px; font-weight: 800; line-height: 1.05; color: var(--blue); }
-    button {
-      border: 0; border-radius: 10px; padding: 11px 12px;
-      font-weight: 700; font-size: 13px; cursor: pointer;
-      background: var(--blue); color: #061322;
-    }
-    button.primary { background: var(--accent); color: #042116; width: 100%; padding: 13px; font-size: 14px; }
-    button.ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
-    button.warn { background: var(--amber); color: #1f1300; }
-    button.danger { background: var(--danger); color: #fff; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
-    th { color: var(--muted); font-size: 12px; }
-    .hidden { display: none; }
+    .progress-bg { height: 12px; border-radius: 999px; background: #dce5df; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #22a04c, #0e6b2d); transition: width 0.25s; }
+
+    .mini-box { border-radius: 14px; padding: 12px; border: 1px solid var(--border); }
+    .mini-green { background: var(--green-soft); }
+    .mini-blue { background: var(--blue-soft); }
+    .mini-amber { background: var(--amber-soft); }
+    .mini-slate { background: #eef2f6; }
+
+    .big-num { font-size: 32px; font-weight: 800; color: var(--green-dark); }
     .muted { color: var(--muted); font-size: 12px; }
-    .snap-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px;
-      font-size: 12px;
+
+    .btn {
+      border: 0; border-radius: 12px; padding: 13px 14px; font-size: 15px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
-    nav.bottom {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
-      background: rgba(7, 13, 25, 0.96); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 8px 6px;
+    .btn-green { background: linear-gradient(180deg, #1d8f44, var(--green-dark)); color: #fff; width: 100%; }
+    .btn-light { background: #f1f5f3; color: var(--text); border: 1px solid var(--border); width: 100%; }
+    .btn-danger { background: #fee2e2; color: var(--danger); border: 1px solid #fecaca; }
+
+    /* Bar Chart */
+    .chart {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+      align-items: end; height: 175px; padding-top: 24px; border-bottom: 1px solid var(--border);
     }
-    nav.bottom button { background: var(--surface); color: var(--muted); padding: 9px 4px; font-size: 11px; border: 1px solid transparent; }
-    nav.bottom button.active { background: var(--accent); color: #042116; }
+    .bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
+    .bar-val { font-size: 10px; font-weight: 700; color: var(--green-dark); }
+    .bar-rect { width: 100%; max-width: 34px; border-radius: 7px 7px 0 0; background: linear-gradient(180deg, #24a148, #0f5c29); min-height: 6px; }
+    .bar-lbl { font-size: 10px; color: var(--muted); text-align: center; line-height: 1.15; }
+
+    /* Lists & Segmented */
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: #e5ece7; padding: 4px; border-radius: 12px; gap: 4px; }
+    .seg button { border: 0; border-radius: 9px; padding: 9px; font-weight: 700; background: transparent; color: var(--text); cursor: pointer; }
+    .seg button.active { background: var(--green); color: #fff; }
+    .list-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 11px 12px; border: 1px solid var(--border); border-radius: 12px; background: #fafcfb;
+    }
+    .list-row strong.pos { color: var(--green); }
+    .list-row strong.neg { color: var(--danger); }
+    .hidden { display: none; }
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.48); z-index: 60;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal.open { display: flex; }
   </style>
 </head>
 <body>
-  <header>
+  <div class="backdrop" id="backdrop" onclick="toggleDrawer(false)"></div>
+  <aside class="drawer" id="drawer">
     <div>
-      <p class="brand-title">Bozkurt Market Pro</p>
-      <div class="brand-sub">DOA Manuel İade Noktası • 09:30–22:30</div>
+      <div class="drawer-brand">
+        <div class="drawer-logo">♻️</div>
+        <h2>DOA Takip</h2>
+        <p>Bozkurt Market</p>
+      </div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="home" onclick="openView('home')">🏠 Ana Sayfa</button>
+        <button class="nav-item" data-view="bottles" onclick="openView('bottles')">🍾 Şişe Kayıtları</button>
+        <button class="nav-item" data-view="bags" onclick="openView('bags')">🛍️ Torba Takibi</button>
+        <button class="nav-item" data-view="money" onclick="openView('money')">👛 Para Takibi</button>
+        <button class="nav-item" data-view="reports" onclick="openView('reports')">📊 Raporlar</button>
+        <button class="nav-item" data-view="backup" onclick="openView('backup')">☁️ Yedekleme</button>
+        <button class="nav-item" data-view="settings" onclick="openView('settings')">⚙️ Ayarlar</button>
+        <button class="nav-item" data-view="about" onclick="openView('about')">ℹ️ Hakkında</button>
+      </nav>
     </div>
-    <div class="pills">
-      <span class="pill ok" id="lsBadge">LS: Hazır</span>
-      <span class="pill" id="idbBadge">IDB: Bekliyor</span>
-    </div>
+    <div class="drawer-foot">Daha Temiz Bir Çevre İçin 🌿</div>
+  </aside>
+
+  <header class="topbar">
+    <button class="icon-btn" onclick="toggleDrawer(true)" aria-label="Menü">☰</button>
+    <h1 class="top-title" id="pageTitle">Ana Sayfa</h1>
+    <button class="icon-btn" onclick="alert(state.notifications ? 'Bildirimler aktif. Günlük hedef: ' + state.dailyLimit + ' şişe.' : 'Bildirimler kapalı.')" aria-label="Bildirim">🔔</button>
   </header>
 
   <main>
-    <!-- PANEL -->
-    <section id="view-dashboard" class="grid">
+    <!-- ANA SAYFA -->
+    <section id="view-home" class="grid" style="gap:12px;">
       <div class="card">
-        <div class="card-title">
-          <span>Günlük Özet & Hedef</span>
-          <span class="muted" id="targetLabel">Hedef: 3.000 adet</span>
-        </div>
-        <div class="progress-wrap"><div class="progress-bar" id="goalBar"></div></div>
-        <div class="grid-4">
-          <div class="kpi"><span>Toplam Adet</span><strong id="kpiTotal">0</strong></div>
-          <div class="kpi"><span>Tahmini İade</span><strong id="kpiAmount">0,00 ₺</strong></div>
-          <div class="kpi"><span>Net Kasa</span><strong id="kpiNet">0,00 ₺</strong></div>
-          <div class="kpi"><span>Hedef Oranı</span><strong id="kpiPct">0%</strong></div>
+        <div class="row">
+          <div>
+            <strong id="homeDateText">26.12.2026</strong>
+            <div class="muted" id="homeDayText">Cumartesi</div>
+          </div>
+          <input type="date" id="activeDate" class="date-pill" onchange="renderAll()" />
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title">Hızlı Torba / İade Girişi</div>
+        <div class="row" style="align-items:flex-start;">
+          <div style="font-size:44px;">🍾</div>
+          <div style="flex:1;">
+            <div class="muted">Günlük Şişe Alımı</div>
+            <div class="big-num"><span id="todayBottles">0</span> <span style="font-size:18px;color:var(--muted);font-weight:600;">/ <span id="limitText">3.000</span></span></div>
+          </div>
+        </div>
+        <div class="progress-bg"><div class="progress-fill" id="goalProgress"></div></div>
+        <div class="row muted">
+          <span id="goalPctText">✓ %0 Tamamlandı</span>
+          <span id="goalRemText">3.000 şişe limit kaldı</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="mini-box mini-amber">
+          <div class="muted">🏆 Günlük Kazanç (Tahmini)</div>
+          <div style="font-size:22px;font-weight:800;margin-top:4px;" id="todayEarn">0 TL</div>
+          <div class="muted" id="earnFormula">(0 × 0,50)</div>
+        </div>
+        <div class="mini-box mini-slate">
+          <div class="muted">🎯 Hedefe Kalan Süre</div>
+          <div style="font-size:22px;font-weight:800;margin-top:4px;" id="countdown">02:14:32</div>
+          <div class="muted">Kapanış: 22:30</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>📊 Son 7 Günün Şişe Grafiği</strong>
+        <div class="chart" id="homeChart"></div>
+      </div>
+
+      <button class="btn btn-green" onclick="openModal('bottle')">+ Yeni Şişe Kaydı</button>
+    </section>
+
+    <!-- ŞİŞE KAYITLARI -->
+    <section id="view-bottles" class="card hidden">
+      <div class="row">
+        <strong>Şişe Kayıtları</strong>
+        <button class="btn btn-green" style="width:auto;padding:9px 14px;" onclick="openModal('bottle')">+ Ekle</button>
+      </div>
+      <div id="bottleList" class="grid" style="gap:8px;"></div>
+    </section>
+
+    <!-- TORBA TAKİBİ -->
+    <section id="view-bags" class="grid hidden" style="gap:12px;">
+      <div class="grid-2">
+        <div class="card mini-green" style="text-align:center;">
+          <div style="font-size:32px;">🛍️</div>
+          <div class="muted">Depodaki Dolu Torba</div>
+          <div class="big-num" id="depotBags">0</div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div class="muted">Bugün Eklenen</div>
+          <div class="big-num" id="todayBags">0</div>
+        </div>
+      </div>
+      <div class="card">
+        <strong>Torba İşlemleri</strong>
         <div class="grid-2">
-          <label>Tarih <input type="date" id="entryDate" /></label>
-          <label>Ambalaj Türü
-            <select id="entryType">
-              <option value="PET">PET Şişe</option>
-              <option value="Teneke">Teneke Kutu</option>
-              <option value="Cam">Cam Şişe</option>
-            </select>
-          </label>
+          <button class="btn btn-green" onclick="addBag(1)">+ Torba Ekle</button>
+          <button class="btn btn-light" onclick="addBag(-1)">− Torba Teslim Et</button>
         </div>
-        <div class="counter-box">
-          <div class="counter-num" id="draftCount">0</div>
-          <div class="muted">Aktif Torba Sayacı</div>
-        </div>
-        <div class="grid-4">
-          <button type="button" class="ghost" onclick="stepDraft(-1)">-1</button>
-          <button type="button" onclick="stepDraft(1)">+1</button>
-          <button type="button" onclick="stepDraft(10)">+10</button>
-          <button type="button" class="ghost" onclick="setDraft(0)">Sıfırla</button>
-        </div>
-        <label>Not <input type="text" id="entryNote" placeholder="Örn: Sabah torbası / DBYS kontrolü" /></label>
-        <button type="button" class="primary" onclick="saveInventoryEntry()">GİRİŞİ KAYDET</button>
+      </div>
+      <div class="card">
+        <strong>Son İşlemler</strong>
+        <div id="bagList" class="grid" style="gap:8px;"></div>
+      </div>
+      <div class="card mini-green" style="text-align:center;">
+        <div class="muted">ℹ️ Toplam Torba Sayısı</div>
+        <div class="big-num" id="totalBagsAbs">0</div>
       </div>
     </section>
 
-    <!-- ENVANTER -->
-    <section id="view-inventory" class="card hidden">
-      <div class="card-title">
-        <span>Envanter Dağılımı</span>
-        <span class="muted" id="invSummary">PET: 0 • Teneke: 0 • Cam: 0</span>
-      </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr><th>Tarih</th><th>Tür</th><th>Adet</th><th>Not</th><th>Sil</th></tr>
-          </thead>
-          <tbody id="invBody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- FİNANS -->
-    <section id="view-finance" class="card hidden">
-      <div class="card-title">Kasa & Finans Hareketleri</div>
+    <!-- PARA TAKİBİ -->
+    <section id="view-money" class="grid hidden" style="gap:12px;">
       <div class="grid-3">
-        <label>Tür
-          <select id="finKind">
-            <option value="gelir">Gelir / Mahsup</option>
-            <option value="gider">Gider / Masraf</option>
-          </select>
-        </label>
-        <label>Tutar (₺) <input type="number" step="0.01" id="finAmount" placeholder="0.00" /></label>
-        <label>Açıklama <input type="text" id="finDesc" placeholder="Örn: Poşet / kasa farkı" /></label>
+        <div class="mini-box mini-green" style="text-align:center;">
+          <div style="font-size:24px;">💵</div>
+          <div class="muted">Toplam Kazanç</div>
+          <strong style="font-size:18px;" id="mTotalEarn">0 TL</strong>
+        </div>
+        <div class="mini-box mini-blue" style="text-align:center;">
+          <div style="font-size:24px;">🏛️</div>
+          <div class="muted">Hesaba Yatan Para</div>
+          <strong style="font-size:18px;" id="mPaid">0 TL</strong>
+        </div>
+        <div class="mini-box mini-amber" style="text-align:center;">
+          <div style="font-size:24px;">🕒</div>
+          <div class="muted">Bekleyen Alacak</div>
+          <strong style="font-size:18px;" id="mPending">0 TL</strong>
+        </div>
       </div>
-      <button type="button" class="primary" onclick="addFinance()">FİNANS KAYDI EKLE</button>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr><th>Tarih</th><th>Tür</th><th>Tutar</th><th>Açıklama</th><th>Sil</th></tr>
-          </thead>
-          <tbody id="finBody"></tbody>
-        </table>
+      <div class="card mini-green">
+        <strong>✓ Kazanç Hesaplama</strong>
+        <div class="muted" id="rateInfo">Şişe başı: 0,50 TL</div>
+      </div>
+      <div class="card">
+        <div class="row">
+          <strong>Ödeme Geçmişi</strong>
+          <button class="btn btn-green" style="width:auto;padding:8px 12px;" onclick="openModal('payment')">+ Ödeme Ekle</button>
+        </div>
+        <div id="paymentList" class="grid" style="gap:8px;"></div>
       </div>
     </section>
 
-    <!-- HEDEF -->
-    <section id="view-goals" class="card hidden">
-      <div class="card-title">Hedef & Birim Fiyat Ayarları</div>
+    <!-- RAPORLAR -->
+    <section id="view-reports" class="grid hidden" style="gap:12px;">
+      <div class="seg">
+        <button class="active" id="seg-day" onclick="setReportMode('day')">Günlük</button>
+        <button id="seg-week" onclick="setReportMode('week')">Haftalık</button>
+        <button id="seg-month" onclick="setReportMode('month')">Aylık</button>
+      </div>
       <div class="grid-2">
-        <label>Hedef Adet <input type="number" id="cfgGoal" min="1" /></label>
-        <label>Birim İade Tutarı (₺) <input type="number" step="0.05" id="cfgUnitPrice" min="0" /></label>
+        <div class="card mini-blue">
+          <div class="muted" id="repBottlesLbl">Bugünkü Şişe</div>
+          <div class="big-num" id="repBottles">0</div>
+        </div>
+        <div class="card mini-amber">
+          <div class="muted">🏆 Kazanç</div>
+          <div class="big-num" id="repEarn">0 TL</div>
+        </div>
       </div>
-      <button type="button" class="primary" onclick="saveConfig()">AYARLARI KAYDET</button>
+      <div class="card">
+        <strong>Günlük Şişe Grafiği</strong>
+        <div class="chart" id="reportChart"></div>
+      </div>
+      <button class="btn btn-green" onclick="exportCsv()">⬇ Raporu Dışa Aktar (CSV)</button>
     </section>
 
-    <!-- YEDEK -->
+    <!-- YEDEKLEME -->
     <section id="view-backup" class="card hidden">
-      <div class="card-title">
-        <span>Çift Katmanlı Yedek & Kurtarma</span>
-        <span class="muted" id="lastBackupLabel">Henüz kayıt yok</span>
+      <strong>Yedekleme ve Kurtarma</strong>
+      <div class="muted" id="backupMeta">Otomatik yerel kayıt aktif.</div>
+      <button class="btn btn-green" onclick="exportJson()">☁️ Yedek İndir (JSON)</button>
+      <button class="btn btn-light" onclick="document.getElementById('restoreFile').click()">📥 Yedekten Geri Yükle</button>
+      <input type="file" id="restoreFile" accept=".json" class="hidden" onchange="importJson(event)" />
+      <button class="btn btn-danger" onclick="resetDemo()">Tüm Verileri Sıfırla</button>
+    </section>
+
+    <!-- AYARLAR -->
+    <section id="view-settings" class="grid hidden" style="gap:12px;">
+      <div class="card">
+        <div class="row">
+          <div>
+            <strong>🏪 İşletme Bilgileri</strong>
+            <div class="muted" id="shopNameShow">Bozkurt Market</div>
+          </div>
+          <input id="cfgShop" class="date-pill" style="max-width:190px;" onchange="saveSettings()" />
+        </div>
       </div>
-      <div class="grid-2">
-        <button type="button" onclick="exportBackup()">JSON Yedek İndir</button>
-        <button type="button" class="ghost" onclick="document.getElementById('importInput').click()">JSON Yedek Yükle</button>
+      <div class="card">
+        <strong>⚙️ Genel Ayarlar</strong>
+        <div class="row">
+          <label class="muted">Şişe Başına Kazanç (TL)</label>
+          <input type="number" step="0.05" id="cfgRate" class="date-pill" style="width:120px;text-align:right;" onchange="saveSettings()" />
+        </div>
+        <div class="row">
+          <label class="muted">Günlük Limit</label>
+          <input type="number" id="cfgLimit" class="date-pill" style="width:120px;text-align:right;" onchange="saveSettings()" />
+        </div>
+        <div class="row">
+          <span class="muted">Bildirimler</span>
+          <input type="checkbox" id="cfgNotif" onchange="saveSettings()" />
+        </div>
       </div>
-      <input type="file" id="importInput" accept=".json" class="hidden" onchange="importBackup(event)" />
-      <div class="grid-2">
-        <button type="button" class="warn" onclick="createSnapshot('Manuel Anlık Görüntü')">Anlık Görüntü Al</button>
-        <button type="button" class="danger" onclick="resetAllData()">Tüm Verileri Sıfırla</button>
+      <div class="card" style="gap:8px;">
+        <button class="btn btn-light" onclick="openView('backup')">☁️ Verileri Yedekle</button>
+        <button class="btn btn-light" onclick="openView('backup')">📥 Yedekten Geri Yükle</button>
+        <button class="btn btn-light" onclick="openView('about')">ℹ️ Uygulama Hakkında</button>
       </div>
-      <div class="card-title">Otomatik / Manuel Anlık Görüntüler (IndexedDB)</div>
-      <div id="snapshotList" class="grid" style="gap:8px;"></div>
+    </section>
+
+    <!-- HAKKINDA -->
+    <section id="view-about" class="card hidden">
+      <strong>DOA Takip — Bozkurt Market</strong>
+      <div class="muted">Manuel DOA iade noktası şişe, torba, ödeme ve rapor takip uygulaması.</div>
+      <div class="muted">Çalışma Saatleri: 09:30 – 22:30</div>
+      <div class="muted">Depolama: Cihaz içi LocalStorage (çevrimdışı çalışır).</div>
     </section>
   </main>
 
-  <nav class="bottom">
-    <button type="button" id="nav-dashboard" class="active" onclick="switchView('dashboard')">Panel</button>
-    <button type="button" id="nav-inventory" onclick="switchView('inventory')">Envanter</button>
-    <button type="button" id="nav-finance" onclick="switchView('finance')">Finans</button>
-    <button type="button" id="nav-goals" onclick="switchView('goals')">Hedef</button>
-    <button type="button" id="nav-backup" onclick="switchView('backup')">Yedek</button>
-  </nav>
+  <!-- MODAL -->
+  <div class="modal" id="modal">
+    <div class="card" style="width:100%;max-width:400px;">
+      <strong id="modalTitle">Yeni Kayıt</strong>
+      <input type="number" id="modalAmount" placeholder="Adet veya TL" min="1" />
+      <input type="text" id="modalNote" placeholder="Not (opsiyonel)" />
+      <div class="grid-2">
+        <button class="btn btn-light" onclick="closeModal()">İptal</button>
+        <button class="btn btn-green" onclick="submitModal()">Kaydet</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const LS_KEY = "bozkurt_doa_pro_v1";
-    const IDB_NAME = "BozkurtDoaProDB";
-    const IDB_STORE = "snapshots";
+    const KEY = "bozkurt_doa_takip_v2";
+    const todayStr = new Date().toISOString().slice(0, 10);
 
-    let state = {
-      draftCount: 0,
-      goal: 3000,
-      unitPrice: 0.25,
-      inventory: [],
-      finance: [],
-      updatedAt: null
+    const defaultState = {
+      shopName: "Bozkurt Market",
+      rate: 0.5,
+      dailyLimit: 3000,
+      notifications: true,
+      reportMode: "day",
+      bottles: [
+        { id: 1, date: todayStr, count: 2250, note: "Günlük giriş" },
+        { id: 2, date: shiftDate(todayStr, -1), count: 2300, note: "Cmt teslim" },
+        { id: 3, date: shiftDate(todayStr, -2), count: 2800, note: "Cum teslim" },
+        { id: 4, date: shiftDate(todayStr, -3), count: 2300, note: "Per teslim" },
+        { id: 5, date: shiftDate(todayStr, -4), count: 2700, note: "Çar teslim" },
+        { id: 6, date: shiftDate(todayStr, -5), count: 2100, note: "Sal teslim" },
+        { id: 7, date: shiftDate(todayStr, -6), count: 1800, note: "Pzt teslim" }
+      ],
+      bags: [
+        { id: 1, date: todayStr, delta: 12 },
+        { id: 2, date: shiftDate(todayStr, -1), delta: -5 },
+        { id: 3, date: shiftDate(todayStr, -2), delta: 10 },
+        { id: 4, date: shiftDate(todayStr, -3), delta: 8 }
+      ],
+      payments: [
+        { id: 1, date: "20.12.2026", amount: 1000 },
+        { id: 2, date: "10.12.2026", amount: 750 },
+        { id: 3, date: "01.12.2026", amount: 500 }
+      ],
+      updatedAt: new Date().toLocaleString("tr-TR")
     };
 
-    let db = null;
+    let state = loadState();
+    let modalType = "bottle";
 
-    function openIDB() {
-      return new Promise((resolve) => {
-        if (!("indexedDB" in window)) return resolve(null);
-        const req = indexedDB.open(IDB_NAME, 1);
-        req.onupgradeneeded = (e) => {
-          const database = e.target.result;
-          if (!database.objectStoreNames.contains(IDB_STORE)) {
-            database.createObjectStore(IDB_STORE, { keyPath: "id" });
-          }
-        };
-        req.onsuccess = (e) => {
-          db = e.target.result;
-          document.getElementById("idbBadge").textContent = "IDB: Hazır";
-          document.getElementById("idbBadge").classList.add("ok");
-          resolve(db);
-        };
-        req.onerror = () => resolve(null);
-      });
+    function shiftDate(iso, days) {
+      const d = new Date(iso + "T12:00:00");
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
     }
 
-    async function createSnapshot(reason = "Oto Anlık Görüntü") {
-      if (!db) return;
-      const snap = {
-        id: Date.now(),
-        reason,
-        createdAt: new Date().toLocaleString("tr-TR"),
-        payload: JSON.parse(JSON.stringify(state))
-      };
-      const tx = db.transaction(IDB_STORE, "readwrite");
-      tx.objectStore(IDB_STORE).put(snap);
-      tx.oncomplete = async () => {
-        const all = await getSnapshots();
-        if (all.length > 10) {
-          const delTx = db.transaction(IDB_STORE, "readwrite");
-          all.slice(10).forEach(item => delTx.objectStore(IDB_STORE).delete(item.id));
-        }
-        renderSnapshots();
-      };
-    }
-
-    function getSnapshots() {
-      return new Promise((resolve) => {
-        if (!db) return resolve([]);
-        const tx = db.transaction(IDB_STORE, "readonly");
-        const req = tx.objectStore(IDB_STORE).getAll();
-        req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.id - a.id));
-        req.onerror = () => resolve([]);
-      });
-    }
-
-    async function restoreSnapshot(id) {
-      const snaps = await getSnapshots();
-      const found = snaps.find(s => s.id === id);
-      if (!found) return;
-      state = { ...state, ...found.payload };
-      persist("Geri Yüklendi", false);
-      renderAll();
-    }
-
-    function persist(statusText = "LS: Kaydedildi", makeSnap = true) {
-      state.updatedAt = new Date().toLocaleString("tr-TR");
+    function loadState() {
       try {
-        localStorage.setItem(LS_KEY, JSON.stringify(state));
-        const badge = document.getElementById("lsBadge");
-        badge.textContent = statusText;
-        badge.classList.add("ok");
+        const raw = localStorage.getItem(KEY);
+        if (raw) return { ...defaultState, ...JSON.parse(raw) };
       } catch (e) {}
-      if (makeSnap) createSnapshot("Oto-Yedek");
+      return JSON.parse(JSON.stringify(defaultState));
     }
 
-    function stepDraft(delta) { setDraft(state.draftCount + delta); }
-    function setDraft(val) {
-      state.draftCount = Math.max(0, Number(val) || 0);
-      persist("LS: Güncel", false);
-      renderAll();
+    function saveState() {
+      state.updatedAt = new Date().toLocaleString("tr-TR");
+      localStorage.setItem(KEY, JSON.stringify(state));
     }
 
-    function saveInventoryEntry() {
-      const date = document.getElementById("entryDate").value || new Date().toISOString().slice(0, 10);
-      const type = document.getElementById("entryType").value;
-      const note = document.getElementById("entryNote").value.trim();
-      const count = state.draftCount > 0 ? state.draftCount : 1;
-      state.inventory.unshift({ id: Date.now(), date, type, count, note });
-      state.draftCount = 0;
-      document.getElementById("entryNote").value = "";
-      persist("LS: Kaydedildi", true);
-      renderAll();
+    function toggleDrawer(open) {
+      document.getElementById("drawer").classList.toggle("open", open);
+      document.getElementById("backdrop").classList.toggle("open", open);
     }
 
-    function deleteInventory(id) {
-      state.inventory = state.inventory.filter(x => x.id !== id);
-      persist("LS: Silindi", true);
-      renderAll();
-    }
+    const titles = {
+      home: "Ana Sayfa", bottles: "Şişe Kayıtları", bags: "Torba Takibi",
+      money: "Para Takibi", reports: "Raporlar", backup: "Yedekleme",
+      settings: "Ayarlar", about: "Hakkında"
+    };
 
-    function addFinance() {
-      const kind = document.getElementById("finKind").value;
-      const amount = parseFloat(document.getElementById("finAmount").value);
-      const desc = document.getElementById("finDesc").value.trim() || "Kasa işlemi";
-      if (!amount || amount <= 0) return;
-      state.finance.unshift({
-        id: Date.now(),
-        date: new Date().toISOString().slice(0, 10),
-        kind,
-        amount,
-        desc
+    function openView(view) {
+      Object.keys(titles).forEach(k => {
+        document.getElementById("view-" + k).classList.toggle("hidden", k !== view);
+        document.querySelector(`.nav-item[data-view="${k}"]`)?.classList.toggle("active", k === view);
       });
-      document.getElementById("finAmount").value = "";
-      document.getElementById("finDesc").value = "";
-      persist("LS: Finans OK", true);
+      document.getElementById("pageTitle").textContent = titles[view];
+      toggleDrawer(false);
       renderAll();
     }
 
-    function deleteFinance(id) {
-      state.finance = state.finance.filter(x => x.id !== id);
-      persist("LS: Silindi", true);
-      renderAll();
+    function openModal(type) {
+      modalType = type;
+      document.getElementById("modalTitle").textContent = type === "bottle" ? "Yeni Şişe Kaydı" : "Yeni Ödeme Ekle";
+      document.getElementById("modalAmount").value = type === "bottle" ? "100" : "500";
+      document.getElementById("modalNote").value = "";
+      document.getElementById("modal").classList.add("open");
     }
 
-    function saveConfig() {
-      state.goal = Math.max(1, parseInt(document.getElementById("cfgGoal").value, 10) || 3000);
-      state.unitPrice = Math.max(0, parseFloat(document.getElementById("cfgUnitPrice").value) || 0);
-      persist("LS: Ayar OK", true);
-      renderAll();
-    }
+    function closeModal() { document.getElementById("modal").classList.remove("open"); }
 
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "bozkurt-doa-pro-yedek-" + new Date().toISOString().slice(0, 10) + ".json";
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function importBackup(ev) {
-      const file = ev.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          state = { ...state, ...parsed };
-          persist("LS: İçe Aktarıldı", true);
-          renderAll();
-        } catch (e) {
-          alert("Geçersiz JSON yedeği.");
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function resetAllData() {
-      if (!confirm("Tüm envanter, finans ve ayar verileri sıfırlansın mı?")) return;
-      createSnapshot("Sıfırlama Öncesi");
-      state.inventory = [];
-      state.finance = [];
-      state.draftCount = 0;
-      persist("LS: Temizlendi", false);
-      renderAll();
-    }
-
-    function switchView(view) {
-      ["dashboard", "inventory", "finance", "goals", "backup"].forEach(name => {
-        document.getElementById("view-" + name).classList.toggle("hidden", name !== view);
-        document.getElementById("nav-" + name).classList.toggle("active", name === view);
-      });
-      if (view === "backup") renderSnapshots();
-    }
-
-    function fmtMoney(n) {
-      return Number(n || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺";
-    }
-
-    async function renderSnapshots() {
-      const list = document.getElementById("snapshotList");
-      const snaps = await getSnapshots();
-      if (!snaps.length) {
-        list.innerHTML = `<div class="muted">Henüz anlık görüntü yok.</div>`;
-        return;
+    function submitModal() {
+      const val = Number(document.getElementById("modalAmount").value);
+      const note = document.getElementById("modalNote").value.trim();
+      const d = document.getElementById("activeDate").value || todayStr;
+      if (!val || val <= 0) return;
+      if (modalType === "bottle") {
+        state.bottles.unshift({ id: Date.now(), date: d, count: Math.round(val), note: note || "Manuel giriş" });
+      } else {
+        state.payments.unshift({ id: Date.now(), date: formatTrDate(d), amount: val });
       }
-      list.innerHTML = snaps.map(s => `
-        <div class="snap-item">
-          <div><strong>${s.reason}</strong><div class="muted">${s.createdAt} • ${s.payload.inventory?.length || 0} kayıt</div></div>
-          <button type="button" class="ghost" onclick="restoreSnapshot(${s.id})">Geri Yükle</button>
-        </div>
-      `).join("");
+      saveState();
+      closeModal();
+      renderAll();
+    }
+
+    function addBag(delta) {
+      const d = document.getElementById("activeDate").value || todayStr;
+      state.bags.unshift({ id: Date.now(), date: d, delta });
+      saveState();
+      renderAll();
+    }
+
+    function setReportMode(mode) {
+      state.reportMode = mode;
+      ["day", "week", "month"].forEach(m => document.getElementById("seg-" + m).classList.toggle("active", m === mode));
+      renderAll();
+    }
+
+    function saveSettings() {
+      state.shopName = document.getElementById("cfgShop").value.trim() || "Bozkurt Market";
+      state.rate = Math.max(0, Number(document.getElementById("cfgRate").value) || 0.5);
+      state.dailyLimit = Math.max(1, Number(document.getElementById("cfgLimit").value) || 3000);
+      state.notifications = document.getElementById("cfgNotif").checked;
+      saveState();
+      renderAll();
+    }
+
+    function formatTrDate(iso) {
+      const [y, m, d] = iso.split("-");
+      return `${d}.${m}.${y}`;
+    }
+
+    function fmtTl(n) {
+      return Number(n || 0).toLocaleString("tr-TR", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + " TL";
+    }
+
+    function drawChart(elId, days) {
+      const maxVal = Math.max(1000, ...days.map(x => x.val));
+      document.getElementById(elId).innerHTML = days.map(x => {
+        const h = Math.max(8, Math.round((x.val / maxVal) * 125));
+        const lbl = (x.val / 1000).toFixed(1).replace(".", ",") + "K";
+        return `<div class="bar-col"><div class="bar-val">${lbl}</div><div class="bar-rect" style="height:${h}px"></div><div class="bar-lbl">${x.short}<br>${x.date}</div></div>`;
+      }).join("");
     }
 
     function renderAll() {
-      const total = state.inventory.reduce((acc, r) => acc + (Number(r.count) || 0), 0);
-      const pet = state.inventory.filter(r => r.type === "PET").reduce((a, b) => a + b.count, 0);
-      const tin = state.inventory.filter(r => r.type === "Teneke").reduce((a, b) => a + b.count, 0);
-      const glass = state.inventory.filter(r => r.type === "Cam").reduce((a, b) => a + b.count, 0);
-      const amount = total * (Number(state.unitPrice) || 0);
-      const pct = Math.min(100, Math.round((total / Math.max(1, state.goal)) * 100));
+      const dateInput = document.getElementById("activeDate");
+      if (!dateInput.value) dateInput.value = todayStr;
+      const selDate = dateInput.value;
+      const dObj = new Date(selDate + "T12:00:00");
+      const dayNames = ["Pazar", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+      const fullDays = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
 
-      const finNet = state.finance.reduce((acc, f) => acc + (f.kind === "gelir" ? f.amount : -f.amount), 0);
+      document.getElementById("homeDateText").textContent = formatTrDate(selDate);
+      document.getElementById("homeDayText").textContent = fullDays[dObj.getDay()];
 
-      document.getElementById("draftCount").textContent = state.draftCount;
-      document.getElementById("targetLabel").textContent = "Hedef: " + state.goal.toLocaleString("tr-TR") + " adet";
-      document.getElementById("goalBar").style.width = pct + "%";
-      document.getElementById("kpiTotal").textContent = total.toLocaleString("tr-TR");
-      document.getElementById("kpiAmount").textContent = fmtMoney(amount);
-      document.getElementById("kpiNet").textContent = fmtMoney(finNet);
-      document.getElementById("kpiPct").textContent = pct + "%";
-      document.getElementById("invSummary").textContent = `PET: ${pet} • Teneke: ${tin} • Cam: ${glass}`;
-      document.getElementById("cfgGoal").value = state.goal;
-      document.getElementById("cfgUnitPrice").value = state.unitPrice;
-      if (state.updatedAt) document.getElementById("lastBackupLabel").textContent = "Son kayıt: " + state.updatedAt;
+      const todayCount = state.bottles.filter(b => b.date === selDate).reduce((a, b) => a + b.count, 0);
+      const pct = Math.min(100, Math.round((todayCount / state.dailyLimit) * 100));
+      const rem = Math.max(0, state.dailyLimit - todayCount);
+      const earn = todayCount * state.rate;
 
-      document.getElementById("invBody").innerHTML = state.inventory.map(r => `
-        <tr>
-          <td>${r.date}</td><td>${r.type}</td><td>${r.count}</td><td>${r.note || "-"}</td>
-          <td><button type="button" class="danger" style="padding:5px 8px;" onclick="deleteInventory(${r.id})">X</button></td>
-        </tr>
-      `).join("") || `<tr><td colspan="5" class="muted">Henüz envanter kaydı yok.</td></tr>`;
+      document.getElementById("todayBottles").textContent = todayCount.toLocaleString("tr-TR");
+      document.getElementById("limitText").textContent = state.dailyLimit.toLocaleString("tr-TR");
+      document.getElementById("goalProgress").style.width = pct + "%";
+      document.getElementById("goalPctText").textContent = `✓ %${pct} Tamamlandı`;
+      document.getElementById("goalRemText").textContent = `${rem.toLocaleString("tr-TR")} şişe limit kaldı`;
+      document.getElementById("todayEarn").textContent = fmtTl(earn);
+      document.getElementById("earnFormula").textContent = `(${todayCount.toLocaleString("tr-TR")} × ${state.rate.toFixed(2).replace(".", ",")})`;
 
-      document.getElementById("finBody").innerHTML = state.finance.map(f => `
-        <tr>
-          <td>${f.date}</td><td>${f.kind === "gelir" ? "Gelir" : "Gider"}</td><td>${fmtMoney(f.amount)}</td><td>${f.desc}</td>
-          <td><button type="button" class="danger" style="padding:5px 8px;" onclick="deleteFinance(${f.id})">X</button></td>
-        </tr>
-      `).join("") || `<tr><td colspan="5" class="muted">Henüz finans kaydı yok.</td></tr>`;
+      // 7-day chart
+      const series = [];
+      for (let i = -6; i <= 0; i++) {
+        const iso = shiftDate(selDate, i);
+        const dt = new Date(iso + "T12:00:00");
+        const val = state.bottles.filter(b => b.date === iso).reduce((a, b) => a + b.count, 0);
+        series.push({ short: dayNames[dt.getDay()], date: iso.slice(8, 10) + "." + iso.slice(5, 7), val });
+      }
+      drawChart("homeChart", series);
+      drawChart("reportChart", series);
+
+      // Bottles list
+      document.getElementById("bottleList").innerHTML = state.bottles.map(b => `
+        <div class="list-row">
+          <div><strong>${formatTrDate(b.date)}</strong><div class="muted">${b.note || "-"}</div></div>
+          <strong>+${b.count.toLocaleString("tr-TR")} şişe</strong>
+        </div>
+      `).join("");
+
+      // Bags
+      const depot = state.bags.reduce((a, b) => a + b.delta, 0);
+      const todayBag = state.bags.filter(b => b.date === selDate).reduce((a, b) => a + b.delta, 0);
+      const absBag = state.bags.reduce((a, b) => a + Math.abs(b.delta), 0);
+      document.getElementById("depotBags").textContent = depot;
+      document.getElementById("todayBags").textContent = todayBag;
+      document.getElementById("totalBagsAbs").textContent = absBag;
+      document.getElementById("bagList").innerHTML = state.bags.map(x => `
+        <div class="list-row">
+          <span>🛍️ ${formatTrDate(x.date)}</span>
+          <strong class="${x.delta >= 0 ? "pos" : "neg"}">${x.delta >= 0 ? "+" : ""}${x.delta} Torba</strong>
+        </div>
+      `).join("");
+
+      // Money
+      const totalBottlesAll = state.bottles.reduce((a, b) => a + b.count, 0);
+      const totalEarnAll = totalBottlesAll * state.rate;
+      const paidAll = state.payments.reduce((a, b) => a + b.amount, 0);
+      const pendingAll = Math.max(0, totalEarnAll - paidAll);
+      document.getElementById("mTotalEarn").textContent = fmtTl(totalEarnAll);
+      document.getElementById("mPaid").textContent = fmtTl(paidAll);
+      document.getElementById("mPending").textContent = fmtTl(pendingAll);
+      document.getElementById("rateInfo").textContent = `Şişe başı: ${state.rate.toFixed(2).replace(".", ",")} TL`;
+      document.getElementById("paymentList").innerHTML = state.payments.map(p => `
+        <div class="list-row">
+          <span>🏛️ ${p.date}</span>
+          <strong class="pos">+${fmtTl(p.amount)}</strong>
+        </div>
+      `).join("");
+
+      // Reports
+      const mode = state.reportMode;
+      const repCount = mode === "day" ? todayCount : mode === "week" ? series.reduce((a, b) => a + b.val, 0) : totalBottlesAll;
+      document.getElementById("repBottlesLbl").textContent = mode === "day" ? "Bugünkü Şişe" : mode === "week" ? "7 Günlük Şişe" : "Toplam Şişe";
+      document.getElementById("repBottles").textContent = repCount.toLocaleString("tr-TR");
+      document.getElementById("repEarn").textContent = fmtTl(repCount * state.rate);
+
+      // Settings & Backup
+      document.getElementById("shopNameShow").textContent = state.shopName;
+      document.getElementById("cfgShop").value = state.shopName;
+      document.getElementById("cfgRate").value = state.rate;
+      document.getElementById("cfgLimit").value = state.dailyLimit;
+      document.getElementById("cfgNotif").checked = state.notifications;
+      document.getElementById("backupMeta").textContent = "Son kayıt: " + (state.updatedAt || "-");
     }
 
-    (async function init() {
-      try {
-        const raw = localStorage.getItem(LS_KEY);
-        if (raw) state = { ...state, ...JSON.parse(raw) };
-      } catch (e) {}
-      document.getElementById("entryDate").value = new Date().toISOString().slice(0, 10);
-      await openIDB();
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `bozkurt-doa-yedek-${todayStr}.json`;
+      a.click();
+    }
+
+    function importJson(ev) {
+      const f = ev.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try { state = { ...defaultState, ...JSON.parse(r.result) }; saveState(); renderAll(); alert("Yedek geri yüklendi."); }
+        catch (e) { alert("Geçersiz JSON dosyası."); }
+      };
+      r.readAsText(f);
+    }
+
+    function exportCsv() {
+      const rows = ["Tarih,Adet,Not", ...state.bottles.map(b => `${b.date},${b.count},"${(b.note || "").replace(/"/g, '""')}"`)];
+      const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `doa-rapor-${todayStr}.csv`;
+      a.click();
+    }
+
+    function resetDemo() {
+      if (!confirm("Tüm kayıtlar başlangıç verisine dönsün mü?")) return;
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState();
       renderAll();
-      renderSnapshots();
-    })();
+    }
+
+    setInterval(() => {
+      const now = new Date();
+      const target = new Date();
+      target.setHours(22, 30, 0, 0);
+      let diff = Math.max(0, Math.floor((target - now) / 1000));
+      const h = String(Math.floor(diff / 3600)).padStart(2, "0");
+      const m = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+      const s = String(diff % 60).padStart(2, "0");
+      document.getElementById("countdown").textContent = `${h}:${m}:${s}`;
+    }, 1000);
+
+    renderAll();
   </script>
 </body>
 </html>
