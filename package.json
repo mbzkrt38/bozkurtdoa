@@ -1,0 +1,10 @@
+{
+  "name": "doa-takip-bozkurt-market",
+  "version": "2.0.0",
+  "description": "DOA Takip Bozkurt Market Pro",
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  }
+}
