@@ -3,121 +3,282 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DOA Manuel İade — Bozkurt Market</title>
+  <title>DOA Takip Pro — Bozkurt Market</title>
   <style>
-    body { margin: 0; font-family: system-ui, sans-serif; background: #eef3f0; color: #122017; padding-bottom: 72px; }
-    header { position: sticky; top: 0; background: #0f5c2e; color: #fff; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
-    header h1 { margin: 0; font-size: 16px; }
-    .wrap { max-width: 720px; margin: 0 auto; padding: 12px; display: grid; gap: 10px; }
-    .card { background: #fff; border: 1px solid #d5e0d9; border-radius: 14px; padding: 14px; display: grid; gap: 10px; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .muted { color: #5b6d62; font-size: 12px; }
-    .big { font-size: 26px; font-weight: 800; color: #0f5c2e; }
-    input, select, button { font: inherit; border-radius: 10px; padding: 10px 12px; border: 1px solid #cbd7d0; }
-    button { cursor: pointer; font-weight: 700; border: 0; }
-    .btn { background: #0f5c2e; color: #fff; width: 100%; }
-    .btn-light { background: #e8efea; color: #122017; }
-    .btn-red { background: #fde8e8; color: #b42318; }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 10px; border: 1px solid #e1e9e4; border-radius: 10px; }
-    nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #d5e0d9; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; gap: 4px; }
-    nav button { background: #eef3f0; color: #122017; padding: 9px 4px; font-size: 12px; }
-    nav button.active { background: #0f5c2e; color: #fff; }
-    .drawer { position: fixed; inset: 0 auto 0 0; width: 240px; background: #0b3b1e; color: #fff; padding: 16px; display: none; flex-direction: column; gap: 8px; z-index: 50; }
-    .drawer.open { display: flex; }
-    .drawer button { background: rgba(255,255,255,0.12); color: #fff; text-align: left; }
-    .hidden { display: none; }
+    :root {
+      --g900: #0b3b1c;
+      --g800: #11572a;
+      --g700: #187739;
+      --g100: #e8f4ec;
+      --bg: #eef3f0;
+      --card: #ffffff;
+      --ink: #101c14;
+      --muted: #5a6a60;
+      --line: #d8e3dc;
+      --danger: #b42318;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    html, body { margin: 0; max-width: 100%; overflow-x: hidden; background: var(--bg); color: var(--ink); padding-bottom: 76px; }
+
+    /* Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 30; height: 58px; padding: 0 12px;
+      background: linear-gradient(90deg, var(--g900), var(--g700)); color: #fff;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      box-shadow: 0 2px 10px rgba(11, 59, 28, 0.16);
+    }
+    .icon-btn {
+      width: 38px; height: 38px; border: 0; border-radius: 10px;
+      background: rgba(255,255,255,0.14); color: #fff; font-size: 18px;
+      display: grid; place-items: center; cursor: pointer; flex: 0 0 auto;
+    }
+    .title-wrap { flex: 1; min-width: 0; text-align: center; }
+    .title-wrap h1 { margin: 0; font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .title-wrap span { display: block; font-size: 11px; color: #ccebd7; }
+    .timer-pill {
+      background: rgba(255,255,255,0.16); border-radius: 999px; padding: 6px 10px;
+      font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; flex: 0 0 auto;
+    }
+
+    /* Drawer */
+    .backdrop { position: fixed; inset: 0; background: rgba(6, 20, 12, 0.48); z-index: 40; display: none; }
+    .backdrop.open { display: block; }
+    .drawer {
+      position: fixed; inset: 0 auto 0 0; width: 268px; max-width: 82vw; z-index: 50;
+      background: linear-gradient(180deg, var(--g900), #062210); color: #fff;
+      transform: translateX(-100%); transition: transform 0.2s ease;
+      padding: 18px 12px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head { padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.14); }
+    .drawer-head strong { display: block; font-size: 18px; }
+    .drawer-head small { color: #b7e4c7; }
+    .nav { display: grid; gap: 4px; margin-top: 12px; }
+    .nav button {
+      width: 100%; border: 0; border-radius: 10px; padding: 11px 12px;
+      background: transparent; color: #e8f5ec; font-size: 14px; font-weight: 600;
+      text-align: left; cursor: pointer;
+    }
+    .nav button.active { background: var(--g700); color: #fff; }
+    .drawer-foot { font-size: 11px; color: #a7d7b9; text-align: center; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.12); }
+
+    /* Layout */
+    main { max-width: 720px; margin: 0 auto; padding: 12px; display: grid; gap: 12px; }
+    .card {
+      min-width: 0; background: var(--card); border: 1px solid var(--line);
+      border-radius: 16px; padding: 14px; display: grid; gap: 10px;
+      box-shadow: 0 2px 8px rgba(16, 28, 20, 0.04);
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; min-width: 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 560px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+    .soft { background: var(--g100); border: 1px solid #cfe4d6; border-radius: 12px; padding: 12px; min-width: 0; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .metric { font-size: 28px; font-weight: 800; color: var(--g900); font-variant-numeric: tabular-nums; }
+    .bar-bg { height: 10px; border-radius: 999px; background: #e3ece6; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #21964a, var(--g900)); transition: width 0.25s; }
+
+    input, select {
+      width: 100%; min-width: 0; border: 1px solid var(--line); background: #f8faf9;
+      color: var(--ink); border-radius: 10px; padding: 10px 12px; font-size: 14px; font-weight: 600;
+    }
+    .btn {
+      border: 0; border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 700;
+      cursor: pointer; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--g800); color: #fff; }
+    .btn-light { background: #eef3f0; color: var(--ink); border: 1px solid var(--line); }
+    .btn-danger { background: #fef3f2; color: var(--danger); border: 1px solid #fecdca; }
+    .btn-sm { width: auto; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Chart */
+    .chart {
+      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px;
+      height: 150px; align-items: end; padding-top: 22px; border-bottom: 1px solid var(--line);
+    }
+    .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; min-width: 0; }
+    .col-v { font-size: 10px; font-weight: 700; color: var(--g900); }
+    .col-b { width: 100%; max-width: 28px; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, #249b4d, var(--g900)); }
+    .col-l { font-size: 10px; color: var(--muted); text-align: center; line-height: 1.15; }
+
+    .item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fbfdfc; min-width: 0;
+    }
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: #e6ece8; padding: 4px; border-radius: 12px; gap: 4px; }
+    .seg button { border: 0; border-radius: 9px; padding: 9px; font-weight: 700; background: transparent; color: var(--ink); cursor: pointer; }
+    .seg button.active { background: var(--g800); color: #fff; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: #fff; border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px;
+    }
+    .bottom-nav button { border: 0; border-radius: 10px; padding: 9px 4px; font-size: 12px; font-weight: 700; background: #eef3f0; color: var(--ink); cursor: pointer; }
+    .bottom-nav button.active { background: var(--g800); color: #fff; }
+
+    .hidden { display: none !important; }
     #errBox { background: #fff1f2; color: #9f1239; border: 1px solid #fecdd3; padding: 10px; border-radius: 10px; font-size: 12px; display: none; }
   </style>
 </head>
 <body>
-  <div class="drawer" id="drawer">
-    <strong>Bozkurt Market</strong>
-    <span class="muted" style="color:#b7e4c7;">DOA Manuel İade</span>
-    <button onclick="go('home')">Ana Sayfa</button>
-    <button onclick="go('bottles')">Şişe Kayıtları</button>
-    <button onclick="go('bags')">Torba &amp; Çevdosan</button>
-    <button onclick="go('backup')">Yedek &amp; CSV</button>
-    <button onclick="toggleDrawer(false)">Kapat</button>
-  </div>
-
-  <header>
-    <div style="display:flex;align-items:center;gap:8px;">
-      <button class="btn-light" style="padding:6px 10px;" onclick="toggleDrawer(true)">☰</button>
-      <h1>DOA Manuel İade</h1>
+  <div class="backdrop" id="backdrop" onclick="toggleDrawer(false)"></div>
+  <aside class="drawer" id="drawer">
+    <div>
+      <div class="drawer-head">
+        <strong>Bozkurt Market</strong>
+        <small>DOA Manuel İade Pro</small>
+      </div>
+      <nav class="nav">
+        <button class="active" data-v="home" onclick="go('home')">Ana Sayfa</button>
+        <button data-v="bottles" onclick="go('bottles')">Şişe Kayıtları</button>
+        <button data-v="bags" onclick="go('bags')">Torba &amp; Çevdosan</button>
+        <button data-v="reports" onclick="go('reports')">Raporlar &amp; Grafik</button>
+        <button data-v="money" onclick="go('money')">DBYS &amp; Kasa</button>
+        <button data-v="backup" onclick="go('backup')">Yedek &amp; Ayarlar</button>
+      </nav>
     </div>
-    <span id="timer" style="font-weight:700;font-size:13px;">--:--:--</span>
+    <div class="drawer-foot">09:30 – 22:30 • Yerel Kayıt Aktif</div>
+  </aside>
+
+  <header class="topbar">
+    <button class="icon-btn" onclick="toggleDrawer(true)" aria-label="Menü">☰</button>
+    <div class="title-wrap">
+      <h1 id="pageTitle">Ana Sayfa</h1>
+      <span id="topSub">Bozkurt Market</span>
+    </div>
+    <div class="timer-pill" id="timer">--:--:--</div>
   </header>
 
-  <main class="wrap">
+  <main>
     <div id="errBox"></div>
 
-    <section id="tab-home" class="grid" style="gap:10px;">
+    <!-- ANA SAYFA: Boş başlar, para gösterilmez -->
+    <section id="tab-home" class="grid" style="gap:12px;">
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <strong id="dateLabel">-</strong>
-          <input type="date" id="selDate" onchange="render()" />
+        <div class="row">
+          <div><strong id="dateLabel">-</strong><div class="muted" id="dayName">-</div></div>
+          <input type="date" id="selDate" style="width:auto;" onchange="render()" />
         </div>
-        <div class="grid2">
-          <div><div class="muted">Bugünkü Şişe</div><div class="big" id="dayTotal">0</div></div>
-          <div><div class="muted">Haftalık (21.000)</div><div class="big" id="weekTotal">0</div></div>
+        <div class="grid-2">
+          <div class="soft">
+            <div class="muted">Bugünkü Şişe</div>
+            <div class="metric" id="dayTotal">0</div>
+            <div class="bar-bg" style="margin-top:6px;"><div class="bar-fill" id="dayBar"></div></div>
+          </div>
+          <div class="soft">
+            <div class="muted">Haftalık (21.000)</div>
+            <div class="metric" id="weekTotal">0</div>
+            <div class="bar-bg" style="margin-top:6px;"><div class="bar-fill" id="weekBar"></div></div>
+          </div>
         </div>
         <div class="muted" id="typeSummary">PET: 0 • Cam: 0 • Teneke: 0</div>
       </div>
 
       <div class="card">
         <strong>Hızlı Şişe Girişi</strong>
-        <div class="grid3">
+        <div class="grid-3">
           <select id="bType"><option>PET</option><option>Cam</option><option>Teneke</option></select>
           <input type="number" id="bCount" min="1" placeholder="Adet" />
-          <input type="text" id="bNote" placeholder="Not" />
+          <input type="text" id="bNote" placeholder="Not (opsiyonel)" />
         </div>
-        <button class="btn" onclick="addBottle()">Şişe Kaydet</button>
+        <button class="btn btn-primary" onclick="addBottle()">Şişe Kaydet</button>
       </div>
 
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div><div class="muted">Depodaki Torba</div><div class="big" id="bagStock">0</div></div>
-          <div class="grid2" style="width:220px;">
-            <button class="btn" onclick="changeBag(1)">+ Torba</button>
-            <button class="btn-light" onclick="changeBag(-1)">− Teslim</button>
-          </div>
+        <div class="row">
+          <div><div class="muted">Depodaki Torba</div><div class="metric" id="bagStock">0</div></div>
+          <div class="muted" id="deliveryCount">0 teslimat</div>
         </div>
+        <div class="grid-2">
+          <button class="btn btn-primary" onclick="changeBag(1)">+ Torba Ekle</button>
+          <button class="btn btn-light" onclick="changeBag(-1)">− Çevdosan Teslim</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>Son 7 Gün Şişe Grafiği</strong>
+        <div class="chart" id="homeChart"></div>
       </div>
     </section>
 
     <section id="tab-bottles" class="card hidden">
-      <strong>Şişe Kayıtları</strong>
-      <div id="bottleList"></div>
+      <div class="row">
+        <strong>Şişe Kayıtları</strong>
+        <select id="filterType" style="width:auto;" onchange="render()">
+          <option value="ALL">Tümü</option>
+          <option value="PET">PET</option>
+          <option value="Cam">Cam</option>
+          <option value="Teneke">Teneke</option>
+        </select>
+      </div>
+      <div id="bottleList" class="grid" style="gap:8px;"></div>
     </section>
 
     <section id="tab-bags" class="card hidden">
       <strong>Torba &amp; Çevdosan Hareketleri</strong>
       <input type="text" id="receiptNo" placeholder="Teslim fiş / irsaliye no (opsiyonel)" />
-      <div class="grid2">
-        <button class="btn" onclick="changeBag(1)">+ Torba Ekle</button>
-        <button class="btn-light" onclick="changeBag(-1)">− Çevdosan Teslim Et</button>
+      <div class="grid-2">
+        <button class="btn btn-primary" onclick="changeBag(1)">+ Torba Ekle</button>
+        <button class="btn btn-light" onclick="changeBag(-1)">− Çevdosan Teslim Et</button>
       </div>
-      <div id="bagList"></div>
+      <div id="bagList" class="grid" style="gap:8px;"></div>
+    </section>
+
+    <section id="tab-reports" class="card hidden">
+      <div class="seg">
+        <button id="seg-day" class="active" onclick="setMode('day')">Günlük</button>
+        <button id="seg-week" onclick="setMode('week')">Haftalık</button>
+        <button id="seg-all" onclick="setMode('all')">Toplam</button>
+      </div>
+      <div class="soft">
+        <div class="muted" id="repLabel">Seçili Gün</div>
+        <div class="metric" id="repVal">0</div>
+      </div>
+      <div class="chart" id="reportChart"></div>
+      <div class="grid-2">
+        <button class="btn btn-primary" onclick="exportCsv()">CSV Rapor İndir</button>
+        <button class="btn btn-light" onclick="exportJson()">JSON Yedek</button>
+      </div>
+    </section>
+
+    <section id="tab-money" class="card hidden">
+      <div class="grid-3">
+        <div class="soft"><div class="muted">Tahmini</div><strong id="mEarn">0 ₺</strong></div>
+        <div class="soft"><div class="muted">DBYS Yatan</div><strong id="mPaid">0 ₺</strong></div>
+        <div class="soft"><div class="muted">Bekleyen</div><strong id="mDue">0 ₺</strong></div>
+      </div>
+      <div class="grid-3">
+        <input type="number" id="pAmount" min="1" placeholder="Tutar (₺)" />
+        <input type="text" id="pNote" placeholder="Açıklama" />
+        <button class="btn btn-primary" onclick="addPayment()">Ödeme Ekle</button>
+      </div>
+      <div id="paymentList" class="grid" style="gap:8px;"></div>
     </section>
 
     <section id="tab-backup" class="card hidden">
-      <strong>Yedekleme &amp; Rapor</strong>
-      <div class="muted" id="saveInfo">Henüz kayıt yok.</div>
-      <div class="grid2">
-        <button class="btn" onclick="exportCsv()">CSV İndir</button>
-        <button class="btn-light" onclick="exportJson()">JSON Yedek</button>
+      <strong>Yedek &amp; Ayarlar</strong>
+      <div class="grid-3">
+        <label class="muted">Günlük Limit <input type="number" id="cfgDaily" value="3000" onchange="saveCfg()" /></label>
+        <label class="muted">Haftalık Limit <input type="number" id="cfgWeekly" value="21000" onchange="saveCfg()" /></label>
+        <label class="muted">Birim Tutar (₺) <input type="number" step="0.05" id="cfgRate" value="0.5" onchange="saveCfg()" /></label>
       </div>
+      <div class="muted" id="saveInfo">Henüz kayıt yok.</div>
       <input type="file" id="impFile" accept=".json" onchange="importJson(event)" />
-      <button class="btn-red" onclick="resetAll()">Tüm Verileri Temizle</button>
+      <button class="btn btn-danger" onclick="resetAll()">Tüm Verileri Temizle</button>
     </section>
   </main>
 
-  <nav>
+  <nav class="bottom-nav">
     <button id="n-home" class="active" onclick="go('home')">Ana Sayfa</button>
     <button id="n-bottles" onclick="go('bottles')">Şişeler</button>
     <button id="n-bags" onclick="go('bags')">Torba</button>
-    <button id="n-backup" onclick="go('backup')">Yedek</button>
+    <button id="n-reports" onclick="go('reports')">Rapor</button>
   </nav>
 
   <script>
@@ -127,12 +288,13 @@
       b.textContent = "Hata (" + line + "): " + msg;
     };
 
-    var KEY = "bozkurt_doa_clean_v1";
+    var KEY = "bozkurt_doa_pro_ui_v1";
     var today = new Date().toISOString().slice(0, 10);
-    var state = { bottles: [], bags: [], updatedAt: null };
+    var empty = { dailyLimit: 3000, weeklyLimit: 21000, rate: 0.5, mode: "day", bottles: [], bags: [], payments: [], updatedAt: null };
+    var state = Object.assign({}, empty);
     try {
       var raw = localStorage.getItem(KEY);
-      if (raw) state = Object.assign(state, JSON.parse(raw));
+      if (raw) state = Object.assign({}, empty, JSON.parse(raw));
     } catch (e) {}
 
     function save() {
@@ -140,95 +302,137 @@
       try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
       render();
     }
-    function toggleDrawer(o) { document.getElementById("drawer").classList.toggle("open", o); }
+    function toggleDrawer(o) {
+      document.getElementById("drawer").classList.toggle("open", o);
+      document.getElementById("backdrop").classList.toggle("open", o);
+    }
+    var titles = { home: "Ana Sayfa", bottles: "Şişe Kayıtları", bags: "Torba & Çevdosan", reports: "Raporlar", money: "DBYS & Kasa", backup: "Yedek & Ayarlar" };
     function go(tab) {
-      ["home", "bottles", "bags", "backup"].forEach(function (t) {
+      Object.keys(titles).forEach(function (t) {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+        document.querySelector('.drawer button[data-v="' + t + '"]').classList.toggle("active", t === tab);
+      });
+      ["home", "bottles", "bags", "reports"].forEach(function (t) {
         document.getElementById("n-" + t).classList.toggle("active", t === tab);
       });
+      document.getElementById("pageTitle").textContent = titles[tab];
       toggleDrawer(false);
       render();
     }
     function addBottle() {
       var count = parseInt(document.getElementById("bCount").value, 10);
       if (!count || count <= 0) return;
-      var date = document.getElementById("selDate").value || today;
-      var type = document.getElementById("bType").value;
-      var note = document.getElementById("bNote").value.trim();
-      state.bottles.unshift({ id: Date.now(), date: date, type: type, count: count, note: note });
-      document.getElementById("bCount").value = "";
-      document.getElementById("bNote").value = "";
+      state.bottles.unshift({ id: Date.now(), date: document.getElementById("selDate").value || today, type: document.getElementById("bType").value, count: count, note: document.getElementById("bNote").value.trim() });
+      document.getElementById("bCount").value = ""; document.getElementById("bNote").value = "";
       save();
     }
     function changeBag(delta) {
-      var date = document.getElementById("selDate").value || today;
-      var receipt = document.getElementById("receiptNo").value.trim();
-      state.bags.unshift({ id: Date.now(), date: date, delta: delta, receipt: receipt });
+      state.bags.unshift({ id: Date.now(), date: document.getElementById("selDate").value || today, delta: delta, receipt: document.getElementById("receiptNo").value.trim() });
       document.getElementById("receiptNo").value = "";
       save();
     }
-    function delBottle(id) {
-      state.bottles = state.bottles.filter(function (x) { return x.id !== id; });
+    function addPayment() {
+      var amt = parseFloat(document.getElementById("pAmount").value);
+      if (!amt || amt <= 0) return;
+      state.payments.unshift({ id: Date.now(), date: document.getElementById("selDate").value || today, amount: amt, note: document.getElementById("pNote").value.trim() });
+      document.getElementById("pAmount").value = ""; document.getElementById("pNote").value = "";
       save();
     }
-    function exportCsv() {
-      var lines = ["Tarih,Tur,Adet,Not"].concat(state.bottles.map(function (b) {
-        return b.date + "," + b.type + "," + b.count + ',"' + (b.note || "").replace(/"/g, '""') + '"';
-      }));
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" }));
-      a.download = "doa-rapor-" + today + ".csv";
-      a.click();
-    }
-    function exportJson() {
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
-      a.download = "doa-yedek-" + today + ".json";
-      a.click();
-    }
-    function importJson(ev) {
-      var f = ev.target.files && ev.target.files[0];
-      if (!f) return;
-      var r = new FileReader();
-      r.onload = function () {
-        try { state = Object.assign({ bottles: [], bags: [], updatedAt: null }, JSON.parse(r.result)); save(); }
-        catch (e) { alert("Geçersiz dosya."); }
-      };
-      r.readAsText(f);
-    }
-    function resetAll() {
-      if (!confirm("Tüm kayıtlar silinsin mi?")) return;
-      state = { bottles: [], bags: [], updatedAt: null };
+    function delBottle(id) { state.bottles = state.bottles.filter(function (x) { return x.id !== id; }); save(); }
+    function setMode(m) { state.mode = m; ["day", "week", "all"].forEach(function (x) { document.getElementById("seg-" + x).classList.toggle("active", x === m); }); render(); }
+    function saveCfg() {
+      state.dailyLimit = Math.max(1, parseInt(document.getElementById("cfgDaily").value, 10) || 3000);
+      state.weeklyLimit = Math.max(1, parseInt(document.getElementById("cfgWeekly").value, 10) || 21000);
+      state.rate = Math.max(0, parseFloat(document.getElementById("cfgRate").value) || 0);
       save();
+    }
+    function shiftIso(iso, d) { var dt = new Date(iso + "T12:00:00"); dt.setDate(dt.getDate() + d); return dt.toISOString().slice(0, 10); }
+    function drawBars(id, series) {
+      var max = Math.max(1, series.reduce(function (m, x) { return Math.max(m, x.val); }, 0));
+      document.getElementById(id).innerHTML = series.map(function (x) {
+        var h = x.val ? Math.max(8, Math.round((x.val / max) * 105)) : 3;
+        return '<div class="col"><div class="col-v">' + (x.val || "") + '</div><div class="col-b" style="height:' + h + 'px"></div><div class="col-l">' + x.lbl + '</div></div>';
+      }).join("");
     }
     function render() {
       var inp = document.getElementById("selDate");
       if (!inp.value) inp.value = today;
       var d = inp.value;
+      var days = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+      var shortD = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"];
+      var dt = new Date(d + "T12:00:00");
       document.getElementById("dateLabel").textContent = d.split("-").reverse().join(".");
+      document.getElementById("dayName").textContent = days[dt.getDay()];
+      document.getElementById("topSub").textContent = "Bozkurt Market • " + d.split("-").reverse().join(".");
+
       var dayRows = state.bottles.filter(function (b) { return b.date === d; });
       var daySum = dayRows.reduce(function (s, b) { return s + b.count; }, 0);
       var allSum = state.bottles.reduce(function (s, b) { return s + b.count; }, 0);
       var pet = dayRows.filter(function (b) { return b.type === "PET"; }).reduce(function (s, b) { return s + b.count; }, 0);
       var cam = dayRows.filter(function (b) { return b.type === "Cam"; }).reduce(function (s, b) { return s + b.count; }, 0);
       var ten = dayRows.filter(function (b) { return b.type === "Teneke"; }).reduce(function (s, b) { return s + b.count; }, 0);
-      var bags = state.bags.reduce(function (s, b) { return s + b.delta; }, 0);
+
       document.getElementById("dayTotal").textContent = daySum.toLocaleString("tr-TR");
       document.getElementById("weekTotal").textContent = allSum.toLocaleString("tr-TR");
+      document.getElementById("dayBar").style.width = Math.min(100, Math.round(daySum / state.dailyLimit * 100)) + "%";
+      document.getElementById("weekBar").style.width = Math.min(100, Math.round(allSum / state.weeklyLimit * 100)) + "%";
       document.getElementById("typeSummary").textContent = "PET: " + pet + " • Cam: " + cam + " • Teneke: " + ten;
+
+      var bags = state.bags.reduce(function (s, b) { return s + b.delta; }, 0);
+      var delCount = state.bags.filter(function (b) { return b.delta < 0; }).length;
       document.getElementById("bagStock").textContent = bags.toLocaleString("tr-TR");
-      document.getElementById("saveInfo").textContent = state.updatedAt ? ("Son kayıt: " + state.updatedAt) : "Henüz kayıt yok.";
-      document.getElementById("bottleList").innerHTML = state.bottles.map(function (b) {
-        return '<div class="row"><div><strong>' + b.date + ' • ' + b.type + '</strong><div class="muted">' + (b.note || "-") + '</div></div><div><strong>+' + b.count + '</strong> <button class="btn-red" onclick="delBottle(' + b.id + ')">Sil</button></div></div>';
+      document.getElementById("deliveryCount").textContent = delCount + " teslimat";
+
+      var series = [];
+      for (var i = -6; i <= 0; i++) {
+        var iso = shiftIso(d, i);
+        var o = new Date(iso + "T12:00:00");
+        var v = state.bottles.filter(function (b) { return b.date === iso; }).reduce(function (s, b) { return s + b.count; }, 0);
+        series.push({ lbl: shortD[o.getDay()] + "<br>" + iso.slice(8, 10) + "." + iso.slice(5, 7), val: v });
+      }
+      drawBars("homeChart", series);
+      drawBars("reportChart", series);
+
+      var ft = document.getElementById("filterType").value;
+      var filtered = state.bottles.filter(function (b) { return ft === "ALL" || b.type === ft; });
+      document.getElementById("bottleList").innerHTML = filtered.map(function (b) {
+        return '<div class="item"><div><strong>' + b.date + ' • ' + b.type + '</strong><div class="muted">' + (b.note || "-") + '</div></div><div class="row"><strong>+' + b.count + '</strong><button class="btn btn-danger btn-sm" onclick="delBottle(' + b.id + ')">Sil</button></div></div>';
       }).join("") || '<div class="muted">Kayıt yok.</div>';
+
       document.getElementById("bagList").innerHTML = state.bags.map(function (b) {
-        return '<div class="row"><div><strong>' + b.date + (b.receipt ? ' • Fiş: ' + b.receipt : '') + '</strong></div><strong>' + (b.delta > 0 ? '+' : '') + b.delta + '</strong></div>';
+        return '<div class="item"><div><strong>' + b.date + (b.receipt ? ' • Fiş: ' + b.receipt : '') + '</strong><div class="muted">' + (b.delta < 0 ? "Çevdosan teslim" : "Depo giriş") + '</div></div><strong>' + (b.delta > 0 ? '+' : '') + b.delta + '</strong></div>';
       }).join("") || '<div class="muted">Hareket yok.</div>';
+
+      var earn = allSum * state.rate, paid = state.payments.reduce(function (s, p) { return s + p.amount; }, 0);
+      document.getElementById("mEarn").textContent = earn.toLocaleString("tr-TR") + " ₺";
+      document.getElementById("mPaid").textContent = paid.toLocaleString("tr-TR") + " ₺";
+      document.getElementById("mDue").textContent = Math.max(0, earn - paid).toLocaleString("tr-TR") + " ₺";
+      document.getElementById("paymentList").innerHTML = state.payments.map(function (p) {
+        return '<div class="item"><div><strong>' + p.date + '</strong><div class="muted">' + (p.note || "-") + '</div></div><strong>+' + p.amount + ' ₺</strong></div>';
+      }).join("") || '<div class="muted">Ödeme yok.</div>';
+
+      var mode = state.mode || "day";
+      document.getElementById("repLabel").textContent = mode === "day" ? "Seçili Gün" : mode === "week" ? "Son 7 Gün" : "Toplam";
+      document.getElementById("repVal").textContent = (mode === "day" ? daySum : mode === "week" ? series.reduce(function (s, x) { return s + x.val; }, 0) : allSum).toLocaleString("tr-TR");
+      document.getElementById("cfgDaily").value = state.dailyLimit;
+      document.getElementById("cfgWeekly").value = state.weeklyLimit;
+      document.getElementById("cfgRate").value = state.rate;
+      document.getElementById("saveInfo").textContent = state.updatedAt ? ("Son kayıt: " + state.updatedAt) : "Henüz kayıt yok.";
     }
+    function exportCsv() {
+      var lines = ["Tarih,Tur,Adet,Not"].concat(state.bottles.map(function (b) { return b.date + "," + b.type + "," + b.count + ',"' + (b.note || "").replace(/"/g, '""') + '"'; }));
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" })); a.download = "doa-rapor-" + today + ".csv"; a.click();
+    }
+    function exportJson() {
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); a.download = "doa-yedek-" + today + ".json"; a.click();
+    }
+    function importJson(ev) {
+      var f = ev.target.files && ev.target.files[0]; if (!f) return;
+      var r = new FileReader(); r.onload = function () { try { state = Object.assign({}, empty, JSON.parse(r.result)); save(); } catch (e) { alert("Geçersiz dosya."); } }; r.readAsText(f);
+    }
+    function resetAll() { if (!confirm("Tüm kayıtlar silinsin mi?")) return; state = Object.assign({}, empty, { bottles: [], bags: [], payments: [] }); save(); }
     setInterval(function () {
-      var now = new Date(), end = new Date();
-      end.setHours(22, 30, 0, 0);
-      if (now > end) end.setDate(end.getDate() + 1);
+      var now = new Date(), end = new Date(); end.setHours(22, 30, 0, 0); if (now > end) end.setDate(end.getDate() + 1);
       var diff = Math.max(0, Math.floor((end - now) / 1000));
       var p = function (n) { return (n < 10 ? "0" : "") + n; };
       document.getElementById("timer").textContent = p(Math.floor(diff / 3600)) + ":" + p(Math.floor((diff % 3600) / 60)) + ":" + p(diff % 60);
