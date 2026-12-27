@@ -2,378 +2,238 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DOA Manuel İade — Bozkurt Market</title>
   <style>
-    :root {
-      --primary: #0f6b3a;
-      --primary-dark: #084425;
-      --primary-soft: #e6f4ec;
-      --accent: #16a34a;
-      --bg: #f3f6f4;
-      --surface: #ffffff;
-      --surface-2: #f8faf9;
-      --text: #0f1c14;
-      --muted: #5a6c61;
-      --border: #dce6e0;
-      --danger: #c62828;
-      --danger-soft: #fdecec;
-      --shadow: 0 4px 16px rgba(10, 35, 20, 0.06);
-      --radius: 18px;
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { padding-bottom: 86px; min-height: 100dvh; }
-
-    /* Top App Bar */
-    .appbar {
-      position: sticky; top: 0; z-index: 30;
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      color: #fff; padding: 12px 14px;
-      display: flex; align-items: center; gap: 10px;
-      box-shadow: 0 4px 14px rgba(8, 68, 37, 0.22);
-    }
-    .icon-btn {
-      width: 40px; height: 40px; border: 0; border-radius: 12px;
-      background: rgba(255,255,255,0.14); color: #fff;
-      display: grid; place-items: center; cursor: pointer; flex: 0 0 auto;
-    }
-    .icon-btn:active { transform: scale(0.96); }
-    .appbar-titles { flex: 1; min-width: 0; }
-    .appbar-titles h1 { margin: 0; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .appbar-titles p { margin: 1px 0 0; font-size: 11px; color: #cdebd9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .countdown-pill {
-      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.22);
-      border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
-    }
-
-    /* Drawer */
-    .scrim { position: fixed; inset: 0; background: rgba(6, 18, 12, 0.48); z-index: 40; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
-    .scrim.open { opacity: 1; pointer-events: auto; }
-    .drawer {
-      position: fixed; inset: 0 auto 0 0; width: 284px; max-width: 84vw; z-index: 50;
-      background: linear-gradient(180deg, var(--primary-dark), #052615); color: #fff;
-      transform: translateX(-100%); transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
-      padding: 20px 14px; display: flex; flex-direction: column; justify-content: space-between;
-    }
-    .drawer.open { transform: translateX(0); }
-    .drawer-brand { padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.14); }
-    .drawer-brand strong { display: block; font-size: 19px; margin-top: 8px; }
-    .drawer-brand span { font-size: 12px; color: #b7e4c7; }
-    .drawer-nav { display: grid; gap: 4px; margin-top: 14px; }
-    .drawer-nav button {
-      width: 100%; border: 0; border-radius: 12px; padding: 12px 14px;
-      background: transparent; color: #e7f6ed; font-size: 14px; font-weight: 600;
-      display: flex; align-items: center; gap: 10px; cursor: pointer; text-align: left;
-    }
-    .drawer-nav button.active { background: var(--accent); color: #fff; }
-    .drawer-foot { font-size: 11px; color: #a7d7b9; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 12px; }
-
-    /* Main & Cards */
-    .container { max-width: 780px; margin: 0 auto; padding: 14px; display: grid; gap: 12px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 16px; box-shadow: var(--shadow); display: grid; gap: 12px;
-    }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    @media (max-width: 600px) { .grid-3 { grid-template-columns: 1fr; } }
-
-    .label { font-size: 12px; font-weight: 600; color: var(--muted); }
-    .kpi-val { font-size: 28px; font-weight: 800; color: var(--primary-dark); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-    .kpi-sub { font-size: 12px; color: var(--muted); }
-    .badge { background: var(--primary-soft); color: var(--primary-dark); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-
-    .progress { height: 11px; border-radius: 999px; background: #e3ece6; overflow: hidden; }
-    .progress > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--primary-dark)); transition: width 0.25s ease; }
-
-    .mini-stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: grid; gap: 3px; }
-    .mini-stat strong { font-size: 19px; color: var(--text); font-variant-numeric: tabular-nums; }
-
-    /* Controls */
-    input, select {
-      width: 100%; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      border-radius: 12px; padding: 11px 12px; font-size: 14px; font-weight: 600; outline: none;
-    }
-    input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 107, 58, 0.12); }
-
-    .btn {
-      border: 0; border-radius: 14px; padding: 13px 16px; font-size: 14px; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--primary-dark)); color: #fff; width: 100%; }
-    .btn-tonal { background: var(--primary-soft); color: var(--primary-dark); width: 100%; }
-    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid var(--border); width: 100%; }
-    .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid #f6c7c7; width: 100%; }
-    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; width: auto; }
-
-    /* Chart */
-    .chart {
-      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
-      height: 158px; align-items: end; padding-top: 22px; border-bottom: 1px solid var(--border);
-    }
-    .bar-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
-    .bar-num { font-size: 10px; font-weight: 700; color: var(--primary-dark); font-variant-numeric: tabular-nums; }
-    .bar-fill { width: 100%; max-width: 30px; border-radius: 8px 8px 0 0; background: linear-gradient(180deg, var(--accent), var(--primary-dark)); transition: height 0.25s; }
-    .bar-lbl { font-size: 10px; color: var(--muted); text-align: center; line-height: 1.15; }
-
-    /* List & Segmented */
-    .list { display: grid; gap: 8px; }
-    .list-item {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .empty { text-align: center; padding: 20px 12px; color: var(--muted); font-size: 13px; border: 1px dashed var(--border); border-radius: 14px; }
-
-    .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: #e6ede9; padding: 4px; border-radius: 13px; gap: 4px; }
-    .seg button { border: 0; border-radius: 10px; padding: 9px; font-size: 13px; font-weight: 700; background: transparent; color: var(--muted); cursor: pointer; }
-    .seg button.active { background: var(--surface); color: var(--primary-dark); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
-
-    /* Bottom Nav */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      background: rgba(255,255,255,0.96); backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-    }
-    .bottom-nav button {
-      border: 0; background: transparent; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      padding: 6px 2px; border-radius: 10px; font-size: 10px; font-weight: 700; cursor: pointer;
-    }
-    .bottom-nav button.active { color: var(--primary-dark); background: var(--primary-soft); }
-
-    /* Sheet / Modal */
-    .sheet-backdrop { position: fixed; inset: 0; background: rgba(6, 18, 12, 0.52); z-index: 60; display: none; align-items: flex-end; justify-content: center; }
-    .sheet-backdrop.open { display: flex; }
-    .sheet { width: 100%; max-width: 520px; background: var(--surface); border-radius: 24px 24px 0 0; padding: 18px 16px 24px; display: grid; gap: 12px; }
-
-    /* Toast */
-    .toast {
-      position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%) translateY(24px);
-      background: #102016; color: #fff; padding: 10px 14px; border-radius: 12px;
-      font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 12px;
-      opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 70; max-width: 92vw;
-    }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
-    .toast button { border: 0; background: #4ade80; color: #052615; font-weight: 800; border-radius: 8px; padding: 4px 8px; cursor: pointer; }
-
-    .hidden { display: none !important; }
-    .ico { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #eef3f0; color: #122017; padding-bottom: 72px; }
+    header { position: sticky; top: 0; background: #0f5c2e; color: #fff; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 16px; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 12px; display: grid; gap: 10px; }
+    .card { background: #fff; border: 1px solid #d5e0d9; border-radius: 14px; padding: 14px; display: grid; gap: 10px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .muted { color: #5b6d62; font-size: 12px; }
+    .big { font-size: 26px; font-weight: 800; color: #0f5c2e; }
+    input, select, button { font: inherit; border-radius: 10px; padding: 10px 12px; border: 1px solid #cbd7d0; }
+    button { cursor: pointer; font-weight: 700; border: 0; }
+    .btn { background: #0f5c2e; color: #fff; width: 100%; }
+    .btn-light { background: #e8efea; color: #122017; }
+    .btn-red { background: #fde8e8; color: #b42318; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 10px; border: 1px solid #e1e9e4; border-radius: 10px; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #d5e0d9; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; gap: 4px; }
+    nav button { background: #eef3f0; color: #122017; padding: 9px 4px; font-size: 12px; }
+    nav button.active { background: #0f5c2e; color: #fff; }
+    .drawer { position: fixed; inset: 0 auto 0 0; width: 240px; background: #0b3b1e; color: #fff; padding: 16px; display: none; flex-direction: column; gap: 8px; z-index: 50; }
+    .drawer.open { display: flex; }
+    .drawer button { background: rgba(255,255,255,0.12); color: #fff; text-align: left; }
+    .hidden { display: none; }
+    #errBox { background: #fff1f2; color: #9f1239; border: 1px solid #fecdd3; padding: 10px; border-radius: 10px; font-size: 12px; display: none; }
   </style>
 </head>
 <body>
-  <div class="scrim" id="scrim" onclick="toggleDrawer(false)"></div>
-  <aside class="drawer" id="drawer">
-    <div>
-      <div class="drawer-brand">
-        <svg class="ico" style="width:32px;height:32px;color:#4ade80;" viewBox="0 0 24 24"><path d="M7 19H4.8a1.8 1.8 0 0 1-1.5-2.7L7.2 9.5"/><path d="M11 19h8.2a1.8 1.8 0 0 0 1.5-2.7l-1.2-2.1"/><path d="m14 16-3 3 3 3"/><path d="M8.3 13.6 7.2 9.5 3.1 10.6"/><path d="m9.3 5.8 1.1-1.9A1.8 1.8 0 0 1 12 3a1.8 1.8 0 0 1 1.5.9l4 6.8"/><path d="m13.4 9.6 4.1 1.1 1.1-4.1"/></svg>
-        <strong id="drawerShop">Bozkurt Market</strong>
-        <span>DOA Manuel İade • Kurumsal</span>
-      </div>
-      <nav class="drawer-nav">
-        <button data-route="home" class="active" onclick="navigate('home')">Ana Sayfa</button>
-        <button data-route="bottles" onclick="navigate('bottles')">Şişe Kayıtları</button>
-        <button data-route="bags" onclick="navigate('bags')">Torba &amp; Çevdosan</button>
-        <button data-route="reports" onclick="navigate('reports')">Raporlar &amp; Dışa Aktar</button>
-        <button data-route="money" onclick="navigate('money')">DBYS &amp; Kasa</button>
-        <button data-route="settings" onclick="navigate('settings')">Ayarlar &amp; Yedek</button>
-      </nav>
-    </div>
-    <div class="drawer-foot" id="drawerMeta">Çevrimdışı kayıt aktif</div>
-  </aside>
+  <div class="drawer" id="drawer">
+    <strong>Bozkurt Market</strong>
+    <span class="muted" style="color:#b7e4c7;">DOA Manuel İade</span>
+    <button onclick="go('home')">Ana Sayfa</button>
+    <button onclick="go('bottles')">Şişe Kayıtları</button>
+    <button onclick="go('bags')">Torba &amp; Çevdosan</button>
+    <button onclick="go('backup')">Yedek &amp; CSV</button>
+    <button onclick="toggleDrawer(false)">Kapat</button>
+  </div>
 
-  <header class="appbar">
-    <button class="icon-btn" onclick="toggleDrawer(true)" aria-label="Menü">
-      <svg class="ico" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-    </button>
-    <div class="appbar-titles">
-      <h1 id="appTitle">Ana Sayfa</h1>
-      <p id="appSub">Bozkurt Market</p>
+  <header>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button class="btn-light" style="padding:6px 10px;" onclick="toggleDrawer(true)">☰</button>
+      <h1>DOA Manuel İade</h1>
     </div>
-    <div class="countdown-pill" id="countdown">--:--:--</div>
+    <span id="timer" style="font-weight:700;font-size:13px;">--:--:--</span>
   </header>
 
-  <main class="container">
-    <!-- HOME (Para gösterilmez) -->
-    <section id="route-home" class="grid" style="gap:12px;">
+  <main class="wrap">
+    <div id="errBox"></div>
+
+    <section id="tab-home" class="grid" style="gap:10px;">
       <div class="card">
-        <div class="row">
-          <div>
-            <div class="label">Çalışma Günü</div>
-            <strong id="homeDateLabel" style="font-size:16px;">-</strong>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong id="dateLabel">-</strong>
+          <input type="date" id="selDate" onchange="render()" />
+        </div>
+        <div class="grid2">
+          <div><div class="muted">Bugünkü Şişe</div><div class="big" id="dayTotal">0</div></div>
+          <div><div class="muted">Haftalık (21.000)</div><div class="big" id="weekTotal">0</div></div>
+        </div>
+        <div class="muted" id="typeSummary">PET: 0 • Cam: 0 • Teneke: 0</div>
+      </div>
+
+      <div class="card">
+        <strong>Hızlı Şişe Girişi</strong>
+        <div class="grid3">
+          <select id="bType"><option>PET</option><option>Cam</option><option>Teneke</option></select>
+          <input type="number" id="bCount" min="1" placeholder="Adet" />
+          <input type="text" id="bNote" placeholder="Not" />
+        </div>
+        <button class="btn" onclick="addBottle()">Şişe Kaydet</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div><div class="muted">Depodaki Torba</div><div class="big" id="bagStock">0</div></div>
+          <div class="grid2" style="width:220px;">
+            <button class="btn" onclick="changeBag(1)">+ Torba</button>
+            <button class="btn-light" onclick="changeBag(-1)">− Teslim</button>
           </div>
-          <input type="date" id="activeDate" style="width:auto;" onchange="render()" />
         </div>
-      </div>
-
-      <div class="card">
-        <div class="row">
-          <span class="label">Günlük Şişe Alımı</span>
-          <span class="badge" id="dailyPct">%0</span>
-        </div>
-        <div class="kpi-val"><span id="dailyTotal">0</span> <span class="kpi-sub">/ <span id="dailyCap">3.000</span></span></div>
-        <div class="progress"><div id="dailyBar"></div></div>
-        <div class="grid-3">
-          <div class="mini-stat"><span class="label">PET</span><strong id="typePet">0</strong></div>
-          <div class="mini-stat"><span class="label">Cam</span><strong id="typeCam">0</strong></div>
-          <div class="mini-stat"><span class="label">Teneke</span><strong id="typeTen">0</strong></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="row">
-          <span class="label">Haftalık Limit (Son 7 Gün)</span>
-          <span class="badge" id="weeklyPct">%0</span>
-        </div>
-        <div class="kpi-val"><span id="weeklyTotal">0</span> <span class="kpi-sub">/ <span id="weeklyCap">21.000</span></span></div>
-        <div class="progress"><div id="weeklyBar"></div></div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card" style="padding:14px;">
-          <span class="label">Depodaki Torba</span>
-          <div class="kpi-val" id="homeBags">0</div>
-          <span class="kpi-sub" id="homeDeliveries">0 teslimat</span>
-        </div>
-        <div class="card" style="padding:14px;">
-          <span class="label">Kapanış Saati</span>
-          <div class="kpi-val">22:30</div>
-          <span class="kpi-sub">DOA Manuel İade</span>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="row">
-          <strong style="font-size:14px;">Son 7 Gün Şişe Grafiği</strong>
-          <span class="kpi-sub">Günlük adet</span>
-        </div>
-        <div class="chart" id="homeChart"></div>
-      </div>
-
-      <div class="grid-2">
-        <button class="btn btn-primary" onclick="openSheet('bottle')">+ Şişe Kaydı</button>
-        <button class="btn btn-tonal" onclick="openSheet('bag_in')">+ Torba Ekle</button>
       </div>
     </section>
 
-    <!-- BOTTLES -->
-    <section id="route-bottles" class="card hidden">
-      <div class="row">
-        <strong style="font-size:15px;">Şişe Kayıtları</strong>
-        <button class="btn btn-primary btn-sm" onclick="openSheet('bottle')">+ Yeni Kayıt</button>
-      </div>
-      <div class="grid-2">
-        <input type="date" id="filterDate" onchange="render()" />
-        <select id="filterType" onchange="render()">
-          <option value="ALL">Tüm Ambalajlar</option>
-          <option value="PET">PET</option>
-          <option value="Cam">Cam</option>
-          <option value="Teneke">Teneke</option>
-        </select>
-      </div>
-      <div class="list" id="bottleList"></div>
+    <section id="tab-bottles" class="card hidden">
+      <strong>Şişe Kayıtları</strong>
+      <div id="bottleList"></div>
     </section>
 
-    <!-- BAGS -->
-    <section id="route-bags" class="grid hidden" style="gap:12px;">
-      <div class="grid-3">
-        <div class="card" style="padding:14px;"><span class="label">Depo Torba</span><div class="kpi-val" id="bagStock">0</div></div>
-        <div class="card" style="padding:14px;"><span class="label">Bugün Giriş</span><div class="kpi-val" id="bagInToday">0</div></div>
-        <div class="card" style="padding:14px;"><span class="label">Teslimat</span><div class="kpi-val" id="bagOutCount">0</div></div>
+    <section id="tab-bags" class="card hidden">
+      <strong>Torba &amp; Çevdosan Hareketleri</strong>
+      <input type="text" id="receiptNo" placeholder="Teslim fiş / irsaliye no (opsiyonel)" />
+      <div class="grid2">
+        <button class="btn" onclick="changeBag(1)">+ Torba Ekle</button>
+        <button class="btn-light" onclick="changeBag(-1)">− Çevdosan Teslim Et</button>
       </div>
-      <div class="card">
-        <div class="grid-2">
-          <button class="btn btn-primary" onclick="openSheet('bag_in')">+ Torba Ekle</button>
-          <button class="btn btn-outline" onclick="openSheet('bag_out')">− Çevdosan Teslim Et</button>
-        </div>
-        <div class="list" id="bagList"></div>
-      </div>
+      <div id="bagList"></div>
     </section>
 
-    <!-- REPORTS -->
-    <section id="route-reports" class="grid hidden" style="gap:12px;">
-      <div class="card">
-        <div class="seg">
-          <button id="seg-day" class="active" onclick="setMode('day')">Günlük</button>
-          <button id="seg-week" onclick="setMode('week')">Haftalık</button>
-          <button id="seg-all" onclick="setMode('all')">Toplam</button>
-        </div>
-        <div class="row" style="margin-top:4px;">
-          <div>
-            <div class="label" id="repLabel">Seçili Gün</div>
-            <div class="kpi-val" id="repValue">0</div>
-          </div>
-          <span class="badge" id="repBreakdown">PET 0 • Cam 0 • Teneke 0</span>
-        </div>
-        <div class="chart" id="reportChart"></div>
+    <section id="tab-backup" class="card hidden">
+      <strong>Yedekleme &amp; Rapor</strong>
+      <div class="muted" id="saveInfo">Henüz kayıt yok.</div>
+      <div class="grid2">
+        <button class="btn" onclick="exportCsv()">CSV İndir</button>
+        <button class="btn-light" onclick="exportJson()">JSON Yedek</button>
       </div>
-      <div class="card">
-        <div class="grid-2">
-          <button class="btn btn-primary" onclick="exportCsv()">CSV Rapor İndir</button>
-          <button class="btn btn-tonal" onclick="exportJson()">JSON Yedek İndir</button>
-        </div>
-        <button class="btn btn-outline" onclick="document.getElementById('importInput').click()">JSON Yedek Geri Yükle</button>
-        <input type="file" id="importInput" accept=".json" class="hidden" onchange="importJson(event)" />
-      </div>
-    </section>
-
-    <!-- MONEY (Ayrı modül) -->
-    <section id="route-money" class="grid hidden" style="gap:12px;">
-      <div class="grid-3">
-        <div class="card" style="padding:14px;"><span class="label">Tahmini Kazanç</span><div class="kpi-val" id="mEst">0 ₺</div></div>
-        <div class="card" style="padding:14px;"><span class="label">DBYS Yatan</span><div class="kpi-val" id="mPaid">0 ₺</div></div>
-        <div class="card" style="padding:14px;"><span class="label">Bekleyen</span><div class="kpi-val" id="mDue">0 ₺</div></div>
-      </div>
-      <div class="card">
-        <div class="row">
-          <strong style="font-size:15px;">Ödeme Geçmişi</strong>
-          <button class="btn btn-primary btn-sm" onclick="openSheet('payment')">+ Ödeme Ekle</button>
-        </div>
-        <div class="list" id="paymentList"></div>
-      </div>
-    </section>
-
-    <!-- SETTINGS -->
-    <section id="route-settings" class="card hidden">
-      <strong style="font-size:15px;">İşletme &amp; Limit Ayarları</strong>
-      <label class="label">İşletme Adı <input id="cfgShop" onchange="saveCfg()" /></label>
-      <div class="grid-3">
-        <label class="label">Günlük Limit <input type="number" id="cfgDaily" min="1" onchange="saveCfg()" /></label>
-        <label class="label">Haftalık Limit <input type="number" id="cfgWeekly" min="1" onchange="saveCfg()" /></label>
-        <label class="label">Birim Tutar (₺) <input type="number" step="0.05" id="cfgRate" min="0" onchange="saveCfg()" /></label>
-      </div>
-      <div class="kpi-sub" id="lastSavedText">Son kayıt: Henüz yok</div>
-      <button class="btn btn-danger" onclick="openResetSheet()">Tüm Verileri Sıfırla</button>
+      <input type="file" id="impFile" accept=".json" onchange="importJson(event)" />
+      <button class="btn-red" onclick="resetAll()">Tüm Verileri Temizle</button>
     </section>
   </main>
 
-  <nav class="bottom-nav">
-    <button data-route="home" class="active" onclick="navigate('home')">Ana Sayfa</button>
-    <button data-route="bottles" onclick="navigate('bottles')">Şişeler</button>
-    <button data-route="bags" onclick="navigate('bags')">Torbalar</button>
-    <button data-route="reports" onclick="navigate('reports')">Rapor</button>
-    <button data-route="money" onclick="navigate('money')">DBYS</button>
+  <nav>
+    <button id="n-home" class="active" onclick="go('home')">Ana Sayfa</button>
+    <button id="n-bottles" onclick="go('bottles')">Şişeler</button>
+    <button id="n-bags" onclick="go('bags')">Torba</button>
+    <button id="n-backup" onclick="go('backup')">Yedek</button>
   </nav>
 
-  <!-- Bottom Sheet -->
-  <div class="sheet-backdrop" id="sheetBackdrop" onclick="closeSheet()">
-    <div class="sheet" onclick="event.stopPropagation()">
-      <strong id="sheetTitle" style="font-size:16px;">Yeni Kayıt</strong>
-      <div id="sheetBody" style="display:grid;gap:10px;">
-        <select id="sType" class="hidden">
-          <option value="PET">PET Şişe</option>
-          <option value="Cam">Cam Şişe</option>
-          <option value="Teneke">Teneke Kutu</option>
-        </select>
-        <input type="number" id="sNum" min="1" placeholder="Adet veya Tutar" />
-        <input type="text" id="sReceipt" class="hidden" placeholder="Çevdosan teslim fişi / irsaliye no" />
-        <input type="text" id="sNote" placeholder="Not (opsiyonel)" />
-        <div class="grid-2">
-          <button class="btn btn-outline" onclick="closeSheet()">Vazgeç</button>
-          <button class="btn btn-primary" id="sheetConfirm" onclick="submitSheet()">Kaydet</button>
-       
+  <script>
+    window.onerror = function (msg, line) {
+      var b = document.getElementById("errBox");
+      b.style.display = "block";
+      b.textContent = "Hata (" + line + "): " + msg;
+    };
+
+    var KEY = "bozkurt_doa_clean_v1";
+    var today = new Date().toISOString().slice(0, 10);
+    var state = { bottles: [], bags: [], updatedAt: null };
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) state = Object.assign(state, JSON.parse(raw));
+    } catch (e) {}
+
+    function save() {
+      state.updatedAt = new Date().toLocaleString("tr-TR");
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      render();
+    }
+    function toggleDrawer(o) { document.getElementById("drawer").classList.toggle("open", o); }
+    function go(tab) {
+      ["home", "bottles", "bags", "backup"].forEach(function (t) {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+        document.getElementById("n-" + t).classList.toggle("active", t === tab);
+      });
+      toggleDrawer(false);
+      render();
+    }
+    function addBottle() {
+      var count = parseInt(document.getElementById("bCount").value, 10);
+      if (!count || count <= 0) return;
+      var date = document.getElementById("selDate").value || today;
+      var type = document.getElementById("bType").value;
+      var note = document.getElementById("bNote").value.trim();
+      state.bottles.unshift({ id: Date.now(), date: date, type: type, count: count, note: note });
+      document.getElementById("bCount").value = "";
+      document.getElementById("bNote").value = "";
+      save();
+    }
+    function changeBag(delta) {
+      var date = document.getElementById("selDate").value || today;
+      var receipt = document.getElementById("receiptNo").value.trim();
+      state.bags.unshift({ id: Date.now(), date: date, delta: delta, receipt: receipt });
+      document.getElementById("receiptNo").value = "";
+      save();
+    }
+    function delBottle(id) {
+      state.bottles = state.bottles.filter(function (x) { return x.id !== id; });
+      save();
+    }
+    function exportCsv() {
+      var lines = ["Tarih,Tur,Adet,Not"].concat(state.bottles.map(function (b) {
+        return b.date + "," + b.type + "," + b.count + ',"' + (b.note || "").replace(/"/g, '""') + '"';
+      }));
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" }));
+      a.download = "doa-rapor-" + today + ".csv";
+      a.click();
+    }
+    function exportJson() {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+      a.download = "doa-yedek-" + today + ".json";
+      a.click();
+    }
+    function importJson(ev) {
+      var f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        try { state = Object.assign({ bottles: [], bags: [], updatedAt: null }, JSON.parse(r.result)); save(); }
+        catch (e) { alert("Geçersiz dosya."); }
+      };
+      r.readAsText(f);
+    }
+    function resetAll() {
+      if (!confirm("Tüm kayıtlar silinsin mi?")) return;
+      state = { bottles: [], bags: [], updatedAt: null };
+      save();
+    }
+    function render() {
+      var inp = document.getElementById("selDate");
+      if (!inp.value) inp.value = today;
+      var d = inp.value;
+      document.getElementById("dateLabel").textContent = d.split("-").reverse().join(".");
+      var dayRows = state.bottles.filter(function (b) { return b.date === d; });
+      var daySum = dayRows.reduce(function (s, b) { return s + b.count; }, 0);
+      var allSum = state.bottles.reduce(function (s, b) { return s + b.count; }, 0);
+      var pet = dayRows.filter(function (b) { return b.type === "PET"; }).reduce(function (s, b) { return s + b.count; }, 0);
+      var cam = dayRows.filter(function (b) { return b.type === "Cam"; }).reduce(function (s, b) { return s + b.count; }, 0);
+      var ten = dayRows.filter(function (b) { return b.type === "Teneke"; }).reduce(function (s, b) { return s + b.count; }, 0);
+      var bags = state.bags.reduce(function (s, b) { return s + b.delta; }, 0);
+      document.getElementById("dayTotal").textContent = daySum.toLocaleString("tr-TR");
+      document.getElementById("weekTotal").textContent = allSum.toLocaleString("tr-TR");
+      document.getElementById("typeSummary").textContent = "PET: " + pet + " • Cam: " + cam + " • Teneke: " + ten;
+      document.getElementById("bagStock").textContent = bags.toLocaleString("tr-TR");
+      document.getElementById("saveInfo").textContent = state.updatedAt ? ("Son kayıt: " + state.updatedAt) : "Henüz kayıt yok.";
+      document.getElementById("bottleList").innerHTML = state.bottles.map(function (b) {
+        return '<div class="row"><div><strong>' + b.date + ' • ' + b.type + '</strong><div class="muted">' + (b.note || "-") + '</div></div><div><strong>+' + b.count + '</strong> <button class="btn-red" onclick="delBottle(' + b.id + ')">Sil</button></div></div>';
+      }).join("") || '<div class="muted">Kayıt yok.</div>';
+      document.getElementById("bagList").innerHTML = state.bags.map(function (b) {
+        return '<div class="row"><div><strong>' + b.date + (b.receipt ? ' • Fiş: ' + b.receipt : '') + '</strong></div><strong>' + (b.delta > 0 ? '+' : '') + b.delta + '</strong></div>';
+      }).join("") || '<div class="muted">Hareket yok.</div>';
+    }
+    setInterval(function () {
+      var now = new Date(), end = new Date();
+      end.setHours(22, 30, 0, 0);
+      if (now > end) end.setDate(end.getDate() + 1);
+      var diff = Math.max(0, Math.floor((end - now) / 1000));
+      var p = function (n) { return (n < 10 ? "0" : "") + n; };
+      document.getElementById("timer").textContent = p(Math.floor(diff / 3600)) + ":" + p(Math.floor((diff % 3600) / 60)) + ":" + p(diff % 60);
+    }, 1000);
+    render();
+  </script>
+</body>
+</html>
